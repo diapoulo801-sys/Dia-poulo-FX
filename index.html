@@ -41,12 +41,20 @@ table.mini td{padding:4px 2px;border:0}
 @media (max-width:760px){.corps,.grille{grid-template-columns:minmax(0,1fr)}#nav{position:static;flex-direction:row;flex-wrap:wrap}#nav strong{width:100%}}
 </style>
 <main>
+<div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
+  <h1>Diapolo <span>FX</span></h1>
+  <p style="color:var(--doux)">Votre journal de trading, gardé dans votre compte et retrouvé sur tous vos appareils.</p>
+  <p><button class="plein" id="bGoogle">Continuer avec Google</button></p>
+  <p id="msgEntree" role="alert" style="color:var(--perte)"></p>
+  <p><button id="bSansCompte">Utiliser sans compte (données sur cet appareil)</button></p>
+</div></div>
 <header class="rang entre">
   <div><h1>Diapolo <span>FX</span></h1><small id="etat">Chargement du journal…</small></div>
   <div class="rang">
     <select id="compte" aria-label="Compte" style="width:auto"><option value="reel">Compte réel</option><option value="backtest">Backtest</option></select>
     <button id="uR" aria-pressed="true">R</button><button id="uP" aria-pressed="false">%</button>
     <button id="bMode">Mode clair</button>
+    <button id="bCompte" hidden></button>
     <label class="btn plein" for="fichier" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" style="color:var(--sur)">Importer MT4 / MT5</label>
     <input type="file" id="fichier" accept=".htm,.html,.csv,.txt" hidden>
     <button id="bAjout" class="plein">Ajouter un trade</button>
@@ -491,18 +499,77 @@ $("restaurer").onchange=async e=>{
   }catch(x){dire("Ce fichier n'a pas pu être restauré. Choisissez une sauvegarde Diapolo FX (.json).")}
 };
 
+/* ---- Version en ligne : compte Google + données dans Firebase (Firestore) ---- */
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+const CFG={apiKey:"AIzaSyAJypxJwLloSkDCErzaiIBvmM_ZmI04-lw",authDomain:"diapoulo-fx.firebaseapp.com",projectId:"diapoulo-fx",storageBucket:"diapoulo-fx.firebasestorage.app",messagingSenderId:"828796709825",appId:"1:828796709825:web:5db9a84d43101e4b24dd40"};
+function telechargeur(){downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".json")?"application/json":"text/csv"}));a.download=filename;a.click()}}}
+function demarrerLocal(msg){
+  local=true;telechargeur();
+  try{const d=JSON.parse(localStorage.getItem("diapolofx")||"null");if(d){charger(d);for(const t of d.trades||[])trades.set(t.id,t)}
+    $("etat").textContent=msg||"Données gardées sur cet appareil. Faites une sauvegarde chaque semaine."}
+  catch(e){local=false;$("etat").textContent="Enregistrement indisponible dans ce navigateur."}
+  $("bCompte").hidden=false;$("bCompte").textContent="Se connecter";
+  $("bCompte").onclick=()=>{try{localStorage.removeItem("modelocal")}catch(e){}location.reload()};
+  rendre();
+}
+async function demarrerWeb(){
+  let sans="";try{sans=localStorage.getItem("modelocal")||""}catch(e){}
+  if(sans){demarrerLocal();return}
+  let A,AU,FS;
+  try{[A,AU,FS]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")])}
+  catch(e){demarrerLocal("Connexion au compte impossible (internet ?). Données de cet appareil affichées.");return}
+  const app=A.initializeApp(CFG),auth=AU.getAuth(app);
+  let dbx;try{dbx=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()})})}catch(e){dbx=FS.getFirestore(app)}
+  const D=p=>{const r=FS.doc(dbx,p);return {get:async()=>{const x=await FS.getDoc(r);return {exists:x.exists(),data:()=>x.data()}},set:d=>FS.setDoc(r,d),delete:()=>FS.deleteDoc(r),collection:n=>C(p+"/"+n)}};
+  const C=p=>({doc:id=>D(p+"/"+id),limit:n=>({get:async()=>{const q=await FS.getDocs(FS.query(FS.collection(dbx,p),FS.limit(n)));return {docs:q.docs.map(d=>({data:()=>d.data()}))}}})});
+  const user=await new Promise(ok=>{const off=AU.onAuthStateChanged(auth,u=>{off();ok(u)})});
+  if(!user){
+    $("entree").style.display="grid";$("etat").textContent="";
+    $("bSansCompte").onclick=()=>{try{localStorage.setItem("modelocal","1")}catch(e){}location.reload()};
+    $("bGoogle").onclick=async()=>{
+      $("msgEntree").textContent="";
+      const p=new AU.GoogleAuthProvider();
+      try{await AU.signInWithPopup(auth,p);location.reload()}
+      catch(e){
+        if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){try{await AU.signInWithRedirect(auth,p);return}catch(x){}}
+        if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;
+        $("msgEntree").textContent=e.code==="auth/unauthorized-domain"?"Ce site n'est pas encore autorisé dans Firebase (domaines autorisés).":"Connexion impossible ("+(e.code||"erreur")+"). Réessayez.";
+      }
+    };
+    return;
+  }
+  $("bCompte").hidden=false;$("bCompte").textContent="Se déconnecter";
+  $("bCompte").onclick=async()=>{await AU.signOut(auth);location.reload()};
+  try{
+    const ref=D("users/"+user.uid),snap=await ref.get();
+    if(snap.exists)charger(snap.data());
+    const q=await ref.collection("mois").limit(1000).get();
+    for(const d of q.docs)for(const t of d.data().trades||[])trades.set(t.id,{erreur:"",...t});
+    const vide=!snap.exists&&trades.size===0;
+    refJournal=ref;refMois=ref.collection("mois");refImages=ref.collection("images");telechargeur();
+    $("etat").textContent="Connecté : "+(user.email||"compte Google")+". Vos données sont enregistrées dans votre compte.";
+    rendre();
+    if(vide){
+      let d=null;try{d=JSON.parse(localStorage.getItem("diapolofx")||"null")}catch(e){}
+      if(d&&(d.trades||[]).length&&confirm("Des données existent déjà sur cet appareil ("+d.trades.length+" trades). Les copier dans votre compte ?"))await migrerLocal(d);
+    }
+  }catch(e){refJournal=refMois=refImages=null;$("etat").textContent="Journal non chargé ("+(e.code||"erreur")+"). Rechargez la page avant de saisir des données."}
+}
+async function migrerLocal(d){
+  try{
+    charger(d);const tous=(d.trades||[]).filter(t=>t&&t.id&&t.date);
+    for(const t of tous)trades.set(t.id,t);
+    for(const t of tous)for(const [i,a] of presentes(t).entries())if(a){const u=await opIdb("readonly",o=>o.get(t.id+SUFF[i])).catch(()=>null);if(u)await ecrireImage(t.id+SUFF[i],u)}
+    rendre();
+    if(await sauver(new Set(tous.map(t=>t.date.slice(0,7)))))await sauverProfil("Données de cet appareil copiées dans votre compte.");
+  }catch(e){dire("La copie vers le compte a échoué. Réessayez ou utilisez la sauvegarde (fichier).")}
+}
+
 /* ---- Démarrage ---- */
 (async()=>{
   try{mode(localStorage.getItem("clair")==="1")}catch(e){}
   aller("tableau");rendre();
-  if(!window.claude){
-    local=true;
-    downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".json")?"application/json":"text/csv"}));a.download=filename;a.click()}};
-    try{const d=JSON.parse(localStorage.getItem("diapolofx")||"null");if(d){charger(d);for(const t of d.trades||[])trades.set(t.id,t)}
-      $("etat").textContent="Données gardées sur cet appareil. Faites une sauvegarde chaque semaine."}
-    catch(e){local=false;$("etat").textContent="Enregistrement indisponible dans ce navigateur."}
-    rendre();return;
-  }
+  if(!window.claude){await demarrerWeb();return}
   const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
   try{
     use("downloads").then(d=>{downloads=d;rendre()});
