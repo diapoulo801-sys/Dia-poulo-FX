@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a2230"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Diapolo FX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>
+/* Mise en page : bandeau + onglets, chiffres clés compacts, courbe + année, calendrier. Bleu fort par défaut, version claire au choix. */
+:root{--bg:#0a2230;--carte:#123545;--creux:#0e2b3a;--texte:#f1f7f7;--doux:#a3c0c6;--ligne:#245264;--accent:#5b9be8;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#16405a;--bleu:#5b9be8;color-scheme:dark}
+:root[data-mode="clair"]{--bg:#edf4f7;--carte:#fff;--creux:#f2f8fa;--texte:#102a43;--doux:#52707f;--ligne:#cfe0e7;--accent:#087f68;--sur:#fff;--gain:#087a50;--perte:#b4232f;--alerte:#dcf2ee;--bleu:#1766c2;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--texte);font:13px/1.45 Inter,system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1340px;margin:0 auto;display:flex;flex-direction:column;gap:12px;font-variant-numeric:tabular-nums}
+h1,h2{font-family:Sora,system-ui,sans-serif;margin:0}h1{font-size:22px}h1 span{color:var(--accent)}header{border-bottom:2px solid var(--bleu);padding-bottom:10px}h2{font-size:14px}
+.rang{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.entre{justify-content:space-between}
+button,.btn{font:600 12px Inter,system-ui,sans-serif;border:1px solid var(--ligne);background:var(--creux);color:var(--texte);border-radius:7px;padding:6px 10px;cursor:pointer}
+button[aria-pressed="true"],.plein{background:var(--accent);border-color:var(--accent);color:var(--sur)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section,.kpi{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;min-width:0}section{padding:12px;display:flex;flex-direction:column;gap:10px}
+.vue{display:flex;flex-direction:column;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kpi{padding:9px 11px}.kpi b{display:block;font:700 19px Sora,system-ui,sans-serif}
+small,label,.doux{color:var(--doux)}.kpi small{display:block}
+.deux{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.deux{grid-template-columns:minmax(0,1fr)}}
+.defile{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--ligne)}th{color:var(--doux);font-weight:500}th:first-child,td:first-child{text-align:left}
+.g{color:var(--gain)}.p{color:var(--perte)}
+.note{background:var(--alerte);border:1px solid var(--accent);border-radius:8px;padding:9px 11px}
+form{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;align-items:end}label{display:flex;flex-direction:column;gap:3px;font-size:12px}
+input,select,textarea{font:13px Inter,system-ui,sans-serif;padding:6px;border:1px solid var(--ligne);border-radius:7px;background:var(--creux);color:var(--texte);width:100%;min-width:0}
+textarea{min-height:260px;resize:vertical}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--doux);font:11px Inter,system-ui,sans-serif}
+.cal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.cal>div{background:var(--creux);border-radius:6px;padding:4px;min-height:46px;overflow:hidden;font-size:11px}.cal>.tete{min-height:0;background:none;color:var(--doux)}.cal b{display:block}.cal .hors{opacity:.4}
+.bord{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi h2{margin-bottom:6px;color:var(--doux)}.kpi{display:flex;flex-direction:column;gap:4px}.kpi svg{max-height:90px}
+.grand{font:700 21px Sora,system-ui,sans-serif;display:block}#netAn .grand{display:inline}.jauge{height:7px;border-radius:4px;background:var(--creux);overflow:hidden}.jauge i{display:block;height:100%}
+table.mini td{padding:4px 2px;border:0}
+.captures{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.case{border:1px dashed var(--ligne);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}.case.active{border:2px solid var(--accent)}.case img{max-width:100%;max-height:150px;object-fit:contain}
+@media (max-width:760px){.bord,.captures{grid-template-columns:minmax(0,1fr)}}
+.corps{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}.contenu{display:flex;flex-direction:column;gap:12px;min-width:0}
+#nav{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px)}
+#nav strong{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:.06em;padding:8px 8px 4px}#nav button{text-align:left;background:none;border-color:transparent;padding:8px}#nav button[aria-pressed="true"]{background:var(--accent);color:var(--sur)}
+.champs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media (max-width:760px){.corps,.grille{grid-template-columns:minmax(0,1fr)}#nav{position:static;flex-direction:row;flex-wrap:wrap}#nav strong{width:100%}}
+</style>
+<main>
+<header class="rang entre">
+  <div><h1>Diapolo <span>FX</span></h1><small id="etat">Chargement du journal…</small></div>
+  <div class="rang">
+    <select id="compte" aria-label="Compte" style="width:auto"><option value="reel">Compte réel</option><option value="backtest">Backtest</option></select>
+    <button id="uR" aria-pressed="true">R</button><button id="uP" aria-pressed="false">%</button>
+    <button id="bMode">Mode clair</button>
+    <label class="btn plein" for="fichier" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" style="color:var(--sur)">Importer MT4 / MT5</label>
+    <input type="file" id="fichier" accept=".htm,.html,.csv,.txt" hidden>
+    <button id="bAjout" class="plein">Ajouter un trade</button>
+    
+  </div>
+</header>
+<div class="corps"><nav id="nav" aria-label="Menu"></nav><div class="contenu">
+<div class="note" id="message" role="status" hidden></div>
+
+<section id="ajout" hidden><h2 id="titreForm">Nouveau trade</h2>
+<form id="fTrade">
+  <label>Date de début (entrée)<input id="tDebut" type="datetime-local"></label>
+  <label>Date de fin (sortie)<input id="tDate" type="datetime-local" required></label>
+  <label>Paire<input id="tPaire" list="paires" placeholder="Rechercher : EUR, XAU…" autocomplete="off" required><datalist id="paires"></datalist></label>
+  <label>Sens<select id="tSens"><option value="achat">Achat</option><option value="vente">Vente</option></select></label>
+  <label>Stratégie<select id="tStrat"></select></label>
+  <label>Unité de temps<select id="tUt"><option value="">Non précisée</option><option>30 min</option><option>45 min</option><option>1h</option><option>4h</option></select></label>
+  <label>Prix d'entrée<input id="tPe" type="number" step="any"></label>
+  <label>Stop initial<input id="tPs" type="number" step="any"></label>
+  <label>Prix de sortie<input id="tPx" type="number" step="any"></label>
+  <label>Lot<input id="tLot" type="number" step="any" min="0"></label>
+  <label>Résultat net (argent)<input id="tProfit" type="number" step="any" required></label>
+  <label>Risque initial, si différent<input id="tRisque" type="number" step="any" min="0"></label>
+  <label>Erreur commise<select id="tErreur"><option value="">Aucune</option><option>Entrée sans clôture</option><option>Entrée trop tôt</option><option>Stop non respecté</option><option>Stop déplacé trop vite</option><option>Risque trop grand</option><option>Hors du plan</option><option>Émotion (peur, revanche)</option></select></label>
+  <label>Figure ou note<input id="tNote" placeholder="Double bottom"></label>
+  <div class="champs" id="tChamps"></div>
+  <div class="captures">
+    <div class="case" data-case="0" tabindex="0"><label>1. Prise de position<input id="tImage0" type="file" accept="image/*"></label><img id="apImg0" alt="1. Prise de position" hidden><button type="button" id="bRetirer0" hidden>Retirer</button></div>
+    <div class="case" data-case="1" tabindex="0"><label>2. Gestion (management)<input id="tImage1" type="file" accept="image/*"></label><img id="apImg1" alt="2. Gestion (management)" hidden><button type="button" id="bRetirer1" hidden>Retirer</button></div>
+    <div class="case" data-case="2" tabindex="0"><label>3. Clôture<input id="tImage2" type="file" accept="image/*"></label><img id="apImg2" alt="3. Clôture" hidden><button type="button" id="bRetirer2" hidden>Retirer</button></div>
+    <small style="grid-column:1/-1">Pour coller avec Ctrl + V : cliquez d'abord sur la case voulue.</small>
+  </div>
+  <button class="plein">Enregistrer le trade</button><button type="button" id="bAnnuler">Annuler</button>
+</form></section>
+
+<section id="visio" hidden><div class="rang entre"><h2 id="visioTitre"></h2><button id="bFermer">Fermer les captures</button></div><div id="visioListe"></div></section>
+
+<div class="vue" data-vue="tableau">
+  <section id="vide" hidden><h2>Votre journal est vide</h2>
+    <div>Réglez votre capital et votre risque dans « Réglages », puis importez le rapport HTML de MetaTrader ou ajoutez un trade.</div>
+    <small>MT5 : Historique, clic droit, Rapport, HTML. MT4 : Historique du compte, clic droit, Enregistrer comme rapport détaillé.</small>
+    <div><button id="bExemple">Voir un exemple fictif</button></div></section>
+  <div class="bord" id="kpis"></div>
+  <div class="deux">
+    <section><div class="rang entre"><h2>Performance cumulée</h2><div class="rang"><div class="rang" id="periodes"></div><button id="bTrace" aria-pressed="false">Barres par trade</button></div></div><div id="courbe"></div></section>
+    <section><div class="rang entre"><h2 id="titreAn"></h2><div class="rang"><button id="anM" aria-label="Année précédente">‹</button><button id="anP" aria-label="Année suivante">›</button></div></div><div id="netAn"></div><div id="barres"></div></section>
+  </div>
+  <div class="note" id="discipline"></div>
+  <section><div class="rang entre"><h2 id="titreMois"></h2><div class="rang"><button id="moM" aria-label="Mois précédent">‹</button><button id="moA">Aujourd'hui</button><button id="moP" aria-label="Mois suivant">›</button></div></div><div class="defile"><div class="cal" id="cal"></div></div></section>
+</div>
+
+<div class="vue" data-vue="trades" hidden><section><h2>Trades</h2><div class="defile" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="analyses" hidden id="analyses"></div>
+
+<div class="vue" data-vue="stats" hidden>
+  <section><h2>Filtres</h2><div class="rang"><label>Stratégie<select id="fStrat"></select></label><label>Direction<select id="fSens"><option value="">Toutes</option><option value="achat">Achat</option><option value="vente">Vente</option></select></label></div></section>
+  <div id="statsPerso" class="vue"></div>
+  <section><h2>Personnaliser mes champs</h2><form id="fPerso" style="grid-template-columns:minmax(0,1fr)">
+    <label>Stratégies (une par ligne)<textarea id="xStrats" style="min-height:70px"></textarea></label>
+    <label>Champs (une ligne par champ, au format Nom : choix 1, choix 2)<textarea id="xChamps" style="min-height:200px"></textarea></label>
+    <div><button class="plein">Enregistrer mes champs</button></div></form></section>
+</div>
+<div class="vue" data-vue="erreurs" hidden id="erreurs"></div>
+<div class="vue" data-vue="connexions" hidden><section><h2>Connexions MT4 / MT5</h2>
+  <div>La liaison automatique n'est pas disponible dans cette version. Utilisez le bouton « Importer MT4 / MT5 » avec le rapport d'historique.</div>
+  <div><b>MT5</b> : onglet Historique, clic droit, Rapport, HTML.</div><div><b>MT4</b> : onglet Historique du compte, clic droit, Enregistrer comme rapport détaillé.</div></section></div>
+<div class="vue" data-vue="exports" hidden><section><h2>Exports</h2><div>Le fichier CSV contient vos trades des deux comptes. Les captures, le plan et les réglages n'y sont pas.</div><div id="zoneExport"><button id="bExport" class="plein" hidden>Exporter en CSV</button></div></section></div>
+
+<div class="vue" data-vue="sauvegarde" hidden><section><h2>Sauvegarde complète</h2>
+  <div>Un seul fichier avec vos trades, vos captures, votre plan, vos champs et vos réglages. Faites-en une chaque semaine et gardez-la aussi hors de cet appareil.</div>
+  <div class="rang"><button class="plein" id="bSauve">Télécharger la sauvegarde</button><label class="btn" for="restaurer" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" style="color:var(--texte)">Restaurer une sauvegarde</label><input type="file" id="restaurer" accept=".json" hidden></div>
+  <small>Restaurer ajoute les trades de la sauvegarde. Un même trade, le plan, les réglages et les champs sont remplacés par ceux de la sauvegarde.</small>
+</section></div>
+
+<div class="vue" data-vue="plan" hidden><section><h2>Mon plan de trading</h2>
+<form id="fPlan" style="grid-template-columns:minmax(0,1fr)"><label>Mes règles<textarea id="pTexte" maxlength="30000"></textarea></label>
+<div class="rang"><label>SL max par jour<input id="pJ" type="number" min="1"></label><label>SL max par semaine<input id="pS" type="number" min="1"></label><label>SL max par mois<input id="pM" type="number" min="1"></label></div>
+<div><button class="plein">Enregistrer le plan</button></div></form></section></div>
+
+<div class="vue" data-vue="mouvements" hidden><section><h2>Dépôts et retraits</h2>
+<form id="fMouv"><label>Date<input id="mDate" type="date" required></label><label>Type<select id="mType"><option value="1">Dépôt</option><option value="-1">Retrait</option></select></label><label>Montant<input id="mMontant" type="number" step="any" min="0.01" required></label><button class="plein">Enregistrer</button></form>
+<div class="defile" id="mouvs"></div></section></div>
+
+<div class="vue" data-vue="reglages" hidden><section><h2>Réglages</h2>
+<form id="fReg">
+  <label>Capital de départ<input id="rCapital" type="number" step="any" min="0.01" required></label>
+  <label>Capital de départ du backtest<input id="rCapitalBT" type="number" step="any" min="0.01" required></label>
+  <label>Devise<select id="rDevise"><option>USD</option><option>EUR</option><option>XOF</option></select></label>
+  <label>Risque par trade (= 1 R)<input id="rRisque" type="number" step="any" min="0.01" required></label>
+  <label>Équilibre (BE) si R entre ±<input id="rBE" type="number" step="0.01" min="0" required></label>
+  <button class="plein">Enregistrer les réglages</button>
+</form></section></div>
+</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let reglages={capital:6000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
+let compte="reel", local=false;
+const capital=()=>compte==="reel"?reglages.capital:reglages.capitalBT;
+const ANCIEN="";
+let plan={texte:"",j:1,s:4,m:12,v:2};
+function charger(d){
+  if(d.reglages){const r=d.reglages;reglages={...reglages,...r};if(r.v!==3){reglages.devise="USD";reglages.v=3}if(r.capital===10000&&r.risque===100){reglages.capital=6000;reglages.risque=50}}
+  if(d.plan){if(d.plan.v===2)plan={...plan,...d.plan};else if(d.plan.texte&&d.plan.texte!==ANCIEN)plan.texte+="\n\nMON ANCIEN TEXTE\n"+d.plan.texte}
+  if(d.perso)perso=d.perso;if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
+}
+let mouvements=[];
+let perso={strategies:["Double structure","Indices synthétiques"],champs:[
+  ["Respect de la stratégie","Oui, Non"],["Tendance de fond","Haussière, Baissière, Range"],["Biais Weekly","Achat, Vente, Neutre"],["Biais Daily","Achat, Vente, Neutre"],
+  ["Figure","Double top, Double bottom, Épaule-tête-épaule, ETE inversée, Consolidation"],["Prix / EMA 100","Au-dessus, En dessous"],["Confirmation de Dow","Oui, Non"],
+  ["Pull-back","Oui, Non"],["RR minimum 2,5","Oui, Non"],["Type de clôture","Stop suiveur, Stop initial, Break-even, Manuelle"]].map(([nom,v])=>({nom,valeurs:v.split(", ")}))};
+let trades=new Map(), exemple=null, refMois=null, refJournal=null, downloads=null, limite=50, edition=null, aSupprimer=null;
+let barresTrade=false, unite="R", periode="Tout", annee=new Date().getFullYear(), moisCal=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=(v,d=2)=>v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const cl=v=>v>0?"g":v<0?"p":"";
+const argent=v=>nf(v,reglages.devise==="XOF"?0:2)+" "+reglages.devise;
+const jour=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function dire(t){$("message").textContent=t;$("message").hidden=!t}
+const R=t=>t.profit/(t.risque>0?t.risque:reglages.risque);
+const V=t=>unite==="R"?R(t):100*t.profit/capital();
+const somme=l=>l.reduce((a,t)=>a+V(t),0);
+const fmt=v=>(v>0?"+":"")+nf(v)+(unite==="R"?" R":" %");
+const tout=()=>(exemple||[...trades.values()].filter(t=>(t.compte||"reel")===compte)).sort((a,b)=>a.date.localeCompare(b.date));
+
+function stats(liste){
+  let g=0,p=0,be=0,gains=0,pertes=0,tot=0,net=0,pic=0,dd=0,sG=0,sP=0,mG=0,mP=0;const courbe=[0];
+  for(const t of liste){
+    const v=V(t),r=R(t);tot+=v;net+=t.profit;courbe.push(tot);pic=Math.max(pic,tot);dd=Math.max(dd,pic-tot);
+    if(v>0)gains+=v;else pertes-=v;
+    if(Math.abs(r)<=reglages.be)be++;else if(r>0){g++;sG++;sP=0}else{p++;sP++;sG=0}
+    mG=Math.max(mG,sG);mP=Math.max(mP,sP);
+  }
+  return {n:liste.length,g,p,be,tot,net,dd,ddC:pic-tot,courbe,mG,mP,taux:g+p?100*g/(g+p):null,pf:pertes?gains/pertes:null,esp:liste.length?tot/liste.length:0};
+}
+function tableau(titre,liste,cle,ordre){
+  const m=new Map();for(const t of liste){const k=cle(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}
+  const cles=[...m.keys()].sort(ordre);
+  return `<section><h2>${titre}</h2><div class="defile"><table><tr><th></th><th>Trades</th><th>Réussite</th><th>Total</th><th>Résultat</th></tr>`+cles.map(k=>{const s=stats(m.get(k));
+    return `<tr><td>${esc(k)}</td><td>${s.n}</td><td>${s.taux===null?"-":nf(s.taux,0)+" %"}</td><td class="${cl(s.tot)}">${fmt(s.tot)}</td><td class="${cl(s.net)}">${esc(argent(s.net))}</td></tr>`}).join("")+"</table></div></section>";
+}
+function courbe(l){
+  const W=600,H=260,G=52,pic=[],bas=[],c=[0];let tot=0,m=0,dd=0;
+  pic.push(0);bas.push(0);
+  for(const t of l){tot+=V(t);m=Math.max(m,tot);dd=Math.max(dd,m-tot);c.push(tot);pic.push(m);bas.push(m-dd)}
+  const min=Math.min(...c,...bas),max=Math.max(...pic),e=(max-min)||1,n=c.length-1;
+  const x=i=>G+i*(W-G-10)/Math.max(1,n),y=v=>10+(max-v)*(H-40)/e;
+  const rep=Array.from({length:5},(_,i)=>min+e*i/4).map(v=>`<line x1="${G}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ligne)" stroke-dasharray="3 3"/><text x="${G-6}" y="${y(v)+4}" text-anchor="end">${nf(v||0,e<8?1:0)}${unite==="R"?"R":"%"}</text>`).join("");
+  const axe=[...new Set(Array.from({length:Math.min(6,n)},(_,i)=>Math.round(1+i*(n-1)/Math.max(1,Math.min(6,n)-1))))].map((i,k,a)=>`<text x="${x(i)}" y="${H-8}" text-anchor="${k===a.length-1?"end":"middle"}">${new Date(l[i-1].date).toLocaleDateString("fr-FR",n>1&&l[n-1].date.slice(0,7)===l[0].date.slice(0,7)?{day:"numeric",month:"short"}:{month:"short",year:"2-digit"})}</text>`).join("");
+  const pts=v=>v.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+  const base=y(Math.min(0,min));
+  const trace=barresTrade
+    ?c.slice(1).map((v,i)=>{const d=v-c[i],w=Math.max(1,(W-G-10)/n*.7);return `<rect x="${x(i+1)-w}" y="${Math.min(y(d),y(0))}" width="${w}" height="${Math.abs(y(d)-y(0))}" fill="var(${d<0?"--perte":"--gain"})"/>`}).join("")
+    :`<polygon points="${x(0)},${base} ${pts(c)} ${x(n)},${base}" fill="url(#degrade)"/><polyline points="${pts(pic)}" fill="none" stroke="var(--gain)" stroke-dasharray="5 4"/><polyline points="${pts(bas)}" fill="none" stroke="var(--perte)" stroke-dasharray="5 4"/><polyline points="${pts(c)}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(c[n])}" r="4" fill="var(--accent)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance"><defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".4"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${rep}${trace}${axe}</svg>`+(barresTrade?"<small>Une barre par trade.</small>":`<div class="rang"><span class="g">- - Plus haut atteint</span><span class="p">- - Plus haut moins drawdown max</span></div>`);
+}
+function barres(vals){
+  const W=400,H=220,max=Math.max(0,...vals),min=Math.min(0,...vals),e=(max-min)||1,y=v=>20+(max-v)*(H-56)/e;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Résultat par mois"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ligne)"/>`+vals.map((v,i)=>{
+    const x=i*W/12+6,h=Math.abs(y(v)-y(0));
+    return `<rect x="${x}" y="${Math.min(y(v),y(0))}" width="21" height="${h}" fill="var(${v<0?"--perte":"--gain"})"><title>${fmt(v)}</title></rect>`+(v?`<text x="${x+10}" y="${v>0?y(v)-5:y(v)+12}" text-anchor="middle">${nf(v,1)}</text>`:"")+`<text x="${x+10}" y="${H-5}" text-anchor="middle">${"JFMAMJJASOND"[i]}</text>`}).join("")+"</svg>";
+}
+const lundi=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+
+function rendre(){
+  const liste=tout(), s=stats(liste), flux=compte==="reel"?mouvements.reduce((a,m)=>a+m.montant,0):0;
+  $("vide").hidden=liste.length>0;$("bExport").hidden=!(downloads&&trades.size);
+  const U=unite==="R"?" R":" %";
+  const freq=cle=>{const m={};for(const t of liste){const k=cle(t);m[k]=(m[k]||0)+1}const v=Object.values(m);return [v.length?nf(liste.length/v.length,1):"0",v.length?Math.max(...v):0]};
+  const series=signe=>{const l=[];let n=0;for(const t of liste){const r=R(t);if(Math.abs(r)>reglages.be&&Math.sign(r)===signe)n++;else if(Math.abs(r)>reglages.be&&n){l.push(n);n=0}}if(n)l.push(n);return l.length?nf(l.reduce((a,b)=>a+b)/l.length,1):"0"};
+  const creux=[];{let tot=0,pic=0,c=0;for(const t of liste){tot+=V(t);if(tot>=pic){if(c)creux.push(c);c=0;pic=tot}else c=Math.max(c,pic-tot)}if(c)creux.push(c)}
+  const ddMoyen=creux.length?creux.reduce((a,b)=>a+b)/creux.length:0;
+  const moyV=f=>{const l=liste.map(V).filter(f);return l.length?l.reduce((a,b)=>a+b)/l.length:0}, gm=moyV(v=>v>0), pm=moyV(v=>v<0);
+  const mini=c=>{const a=Math.min(...c),e=Math.max(...c)-a||1;return `<svg viewBox="0 0 100 30" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="1.5" points="${c.map((v,i)=>(i*100/Math.max(1,c.length-1)).toFixed(1)+","+(28-(v-a)*26/e).toFixed(1)).join(" ")}"/></svg>`};
+  const nb=s.g+s.be+s.p, pg=nb?100*s.g/nb:0, pb=nb?100*s.be/nb:0;
+  const arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
+  const carte=(titre,corps)=>`<div class="kpi"><h2>${titre}</h2>${corps}</div>`;
+  const grille=l=>`<table class="mini">${l.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+  const capitalTotal=capital()+s.net+(exemple?0:flux);
+  const [jm,jx]=freq(t=>t.date.slice(0,10)),[sm,sx]=freq(t=>jour(lundi(new Date(t.date)))),[mm,mx]=freq(t=>t.date.slice(0,7));
+  $("kpis").innerHTML=
+    carte("Capital",`<b class="grand">${esc(argent(capitalTotal))}</b>${mini(s.courbe)}<div class="rang entre"><span class="${cl(s.net)}">${s.net>0?"+":""}${esc(argent(s.net))}</span><span class="${cl(s.tot)}">${fmt(s.tot)}</span></div><small>${s.n} positions</small>`)+
+    carte("Taux de réussite",`<svg viewBox="0 0 120 66" style="max-width:170px;margin:auto" role="img" aria-label="Taux de réussite">${arc(0,100,"var(--ligne)")}${arc(0,pg,"var(--gain)")}${arc(pg,pb,"var(--doux)")}${arc(pg+pb,nb?100-pg-pb:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,sans-serif;fill:var(--texte)">${s.taux===null?"-":nf(s.taux,0)+"%"}</text></svg><div class="rang entre"><span class="g">${s.g} G</span><span>${s.be} BE</span><span class="p">${s.p} P</span></div>`)+
+    carte("Drawdown",`<div class="rang entre"><b class="grand p">${nf(s.ddC)}${U}</b><b class="grand">${nf(s.dd)}${U}</b></div><div class="rang entre"><small>Courant</small><small>Max</small></div><div class="jauge"><i style="width:${s.dd?100*s.ddC/s.dd:0}%;background:var(--perte)"></i></div>`)+
+    carte("Performance",`<div class="rang entre"><div><b class="grand">${s.pf===null?"-":nf(s.pf)}</b><small>Profit factor</small></div><div><b class="grand ${cl(s.esp)}">${fmt(s.esp)}</b><small>Espérance</small></div></div><div class="rang entre"><span class="g">${fmt(gm)}</span><span class="p">${fmt(pm)}</span></div><div class="jauge" style="background:var(--perte)"><i style="width:${gm-pm?100*gm/(gm-pm):0}%;background:var(--gain)"></i></div>`)+
+    carte("Fréquence",grille([["","<small>Moy</small>","<small>Max</small>"],["Par jour",jm,jx],["Par semaine",sm,sx],["Par mois",mm,mx]]))+
+    carte("Séries",grille([["","<small>Gagn.</small>","<small>Perd.</small>"],["Max",`<b class="g">${s.mG}</b>`,`<b class="p">${s.mP}</b>`],["Moy",series(1),series(-1)],["Drawdown moyen","",`<span class="p">${nf(ddMoyen)}${U}</span>`]]));
+  const now=new Date(), pertes=l=>l.filter(t=>R(t)<-reglages.be).length;
+  const j=pertes(liste.filter(t=>t.date.slice(0,10)===jour(now))), w=pertes(liste.filter(t=>t.date.slice(0,10)>=jour(lundi(now))&&t.date.slice(0,10)<=jour(now))), m=pertes(liste.filter(t=>t.date.slice(0,7)===jour(now).slice(0,7)));
+  const lim=(n,v,max)=>`${n} <b class="${v>=max?"p":""}">${v}/${max}</b>${v>=max?" (limite atteinte)":""}`;
+  $("discipline").innerHTML=`Pertes par rapport au plan : ${lim("jour",j,plan.j)} · ${lim("semaine",w,plan.s)} · ${lim("mois",m,plan.m)}`;
+  $("periodes").innerHTML=["1M","3M","6M","1A","YTD","Tout"].map(p=>`<button data-p="${p}" aria-pressed="${p===periode}">${p}</button>`).join("");
+  let debut="";
+  if(periode==="YTD")debut=now.getFullYear()+"-01-01";else if(periode!=="Tout"){const d=new Date(now);d.setMonth(d.getMonth()-{"1M":1,"3M":3,"6M":6,"1A":12}[periode]);debut=jour(d)}
+  const per=liste.filter(t=>t.date>=debut);
+  $("courbe").innerHTML=per.length?courbe(per):"<small>Aucun trade sur cette période.</small>";
+  const an=liste.filter(t=>t.date.startsWith(String(annee)));
+  $("titreAn").textContent=`Performance ${annee}`;
+  $("netAn").innerHTML=`<b class="grand ${cl(somme(an))}">${fmt(somme(an))}</b> <small>Résultat net de l'année</small>`;
+  $("barres").innerHTML=barres(Array.from({length:12},(_,i)=>somme(an.filter(t=>+t.date.slice(5,7)===i+1))));
+  $("titreMois").textContent=moisCal.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  let h=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim","Sem."].map(x=>`<div class="tete">${x}</div>`).join("");
+  const d=lundi(moisCal), fin=new Date(moisCal.getFullYear(),moisCal.getMonth()+1,0);
+  while(d<=fin){let semaine=[];
+    for(let i=0;i<7;i++){const l=liste.filter(t=>t.date.slice(0,10)===jour(d));semaine.push(...l);
+      h+=`<div class="${d.getMonth()!==moisCal.getMonth()?"hors":""}">${d.getDate()}${l.length?`<b class="${cl(somme(l))}">${fmt(somme(l))}</b>${l.length} tr.`:""}</div>`;d.setDate(d.getDate()+1)}
+    h+=`<div>${semaine.length?`<b class="${cl(somme(semaine))}">${fmt(somme(semaine))}</b>`:"-"}</div>`}
+  $("cal").innerHTML=h;
+  $("liste").innerHTML=liste.length?`<table><tr><th>Début</th><th>Fin</th><th>Paire</th><th>Sens</th><th>Stratégie</th><th>UT</th><th>Total</th><th>Résultat</th><th>Entrée</th><th>Stop</th><th>Prix sortie</th><th>Lot</th><th>Erreur</th><th>Note</th><th>Capture</th><th></th></tr>`+
+    liste.slice().reverse().slice(0,limite).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.paire)}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.pe)}</td><td>${esc(t.ps)}</td><td>${esc(t.px)}</td><td>${esc(t.lot)}</td><td>${esc(t.erreur)}</td><td>${esc(t.note)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button> <button data-sup="${esc(t.id)}">${aSupprimer===t.id?"Confirmer la suppression":"Supprimer"}</button>`}</td></tr>`).join("")+"</table>":"<small>Aucun trade pour le moment.</small>";
+  $("bPlus").hidden=liste.length<=limite;
+  const annees=new Set(liste.map(t=>t.date.slice(0,4)));
+  const pos=[...annees].filter(a=>liste.filter(t=>t.date.startsWith(a)).reduce((x,t)=>x+t.profit,0)>0).length;
+  const noms=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+  $("analyses").innerHTML=liste.length?`<div class="note">Années positives : ${pos} sur ${annees.size}</div>`+
+    tableau("Par année",liste,t=>t.date.slice(0,4))+tableau("Par paire",liste,t=>t.paire)+tableau("Par sens",liste,t=>t.sens)+
+    tableau("Par unité de temps",liste,t=>t.ut||"Non précisée")+tableau("Par jour de sortie",liste,t=>noms[new Date(t.date).getDay()],(a,b)=>(noms.indexOf(a)+6)%7-(noms.indexOf(b)+6)%7)+
+    tableau("Par stratégie",liste,t=>t.strategie||"Non précisée"):"<section><small>Ajoutez des trades pour voir les analyses.</small></section>";
+  $("erreurs").innerHTML=liste.length?tableau("Erreurs",liste,t=>t.erreur||"Aucune erreur notée"):"<section><small>Choisissez « Erreur commise » dans vos trades pour les suivre ici.</small></section>";
+  rendreStats(liste);
+  $("mouvs").innerHTML=mouvements.length?`<table><tr><th>Date</th><th>Montant</th><th></th></tr>`+mouvements.map((m,i)=>`<tr><td>${esc(m.date)}</td><td class="${cl(m.montant)}">${esc(argent(m.montant))}</td><td><button data-m="${i}">Supprimer</button></td></tr>`).join("")+"</table>":"<small>Aucun mouvement enregistré.</small>";
+}
+
+/* ---- Stats champs perso ---- */
+const options=(l,vide,choisi)=>`<option value="">${vide}</option>`+[...new Set([...l,...(choisi?[choisi]:[])])].map(x=>`<option${x===choisi?" selected":""}>${esc(x)}</option>`).join("");
+function rendreStats(liste){
+  $("fStrat").innerHTML=options(perso.strategies,"Toutes les stratégies",$("fStrat").value);
+  const st=$("fStrat").value,se=$("fSens").value,l=liste.filter(t=>(!st||t.strategie===st)&&(!se||t.sens===se));
+  const combos=[];
+  const cartes=perso.champs.map(c=>{const m=new Map();for(const t of l){const v=t.champs&&t.champs[c.nom];if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(t)}}
+    const lignes=[...m].map(([v,x])=>{const q=stats(x),r=x.reduce((a,t)=>a+R(t),0)/x.length;if(x.length>=3)combos.push({nom:c.nom+" : "+v,r,n:x.length});
+      return `<tr><td>${esc(v)}</td><td>${x.length}</td><td>${q.taux===null?"-":nf(q.taux,0)+" %"}</td><td class="${cl(r)}">${nf(r)}</td><td class="${cl(q.tot)}">${fmt(q.tot)}</td></tr>`}).join("");
+    return `<section><h2>${esc(c.nom)}</h2>${lignes?`<div class="defile"><table><tr><th>Valeur</th><th>Trades</th><th>Réussite</th><th>R moyen</th><th>Total</th></tr>${lignes}</table></div>`:"<small>Aucune donnée renseignée</small>"}</section>`}).join("");
+  combos.sort((a,b)=>b.r-a.r);
+  const top=(titre,x)=>`<section><h2>${titre}</h2>${x.length?x.map(c=>`<div class="rang entre"><span>${esc(c.nom)} (${c.n} trades)</span><b class="${cl(c.r)}">${nf(c.r)} R</b></div>`).join(""):"<small>Il faut au moins 3 trades pour une même réponse.</small>"}</section>`;
+  $("statsPerso").innerHTML=`<div class="grille">${top("Meilleures réponses",combos.filter(c=>c.r>0).slice(0,3))}${top("Pires réponses",combos.filter(c=>c.r<0).slice(-3).reverse())}</div><div class="grille">${cartes}</div>`;
+}
+$("fStrat").onchange=$("fSens").onchange=()=>rendre();
+$("fPerso").onsubmit=e=>{e.preventDefault();
+  const lignes=x=>$(x).value.split("\n").map(v=>v.trim()).filter(Boolean);
+  perso={strategies:lignes("xStrats"),champs:lignes("xChamps").map(l=>{const i=l.indexOf(":");return {nom:(i<0?l:l.slice(0,i)).trim(),valeurs:(i<0?"Oui, Non":l.slice(i+1)).split(",").map(v=>v.trim()).filter(Boolean)}})};
+  rendre();sauverProfil("Champs enregistrés.")};
+function champsForm(t){
+  $("tStrat").innerHTML=options(perso.strategies,"Non précisée",t&&t.strategie);
+  $("tChamps").innerHTML=perso.champs.map((c,i)=>`<label>${esc(c.nom)}<select id="tChamp${i}" data-nom="${esc(c.nom)}">${options(c.valeurs,"Non renseigné",t&&t.champs&&t.champs[c.nom])}</select></label>`).join("");
+}
+
+/* ---- Onglets et commandes ---- */
+const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses",plan:"Plan de trading"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages"}};
+function aller(v){
+  $("visio").hidden=true;
+  $("nav").innerHTML=Object.entries(MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
+  if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
+  for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
+  if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
+  if(v==="plan"){$("pTexte").value=plan.texte;$("pJ").value=plan.j;$("pS").value=plan.s;$("pM").value=plan.m}
+}
+$("nav").onclick=e=>{if(e.target.dataset.v)aller(e.target.dataset.v)};
+for(const [id,u] of [["uR","R"],["uP","%"]])$(id).onclick=()=>{unite=u;$("uR").setAttribute("aria-pressed",u==="R");$("uP").setAttribute("aria-pressed",u==="%");rendre()};
+function mode(c){if(c)document.documentElement.dataset.mode="clair";else delete document.documentElement.dataset.mode;$("bMode").textContent=c?"Mode sombre":"Mode clair";try{localStorage.setItem("clair",c?"1":"")}catch(e){}}
+$("bMode").onclick=()=>mode(!document.documentElement.dataset.mode);
+$("periodes").onclick=e=>{if(e.target.dataset.p){periode=e.target.dataset.p;rendre()}};
+$("bTrace").onclick=()=>{barresTrade=!barresTrade;$("bTrace").setAttribute("aria-pressed",barresTrade);rendre()};
+$("anM").onclick=()=>{annee--;rendre()};$("anP").onclick=()=>{annee++;rendre()};
+const bouger=n=>{moisCal=new Date(moisCal.getFullYear(),moisCal.getMonth()+n,1);rendre()};
+$("moM").onclick=()=>bouger(-1);$("moP").onclick=()=>bouger(1);
+$("moA").onclick=()=>{moisCal=new Date(new Date().getFullYear(),new Date().getMonth(),1);rendre()};
+$("compte").onchange=e=>{compte=e.target.value;exemple=null;limite=50;$("ajout").hidden=true;dire("");rendre()};
+$("bPlus").onclick=()=>{limite+=100;rendre()};
+
+/* ---- Enregistrement ---- */
+function ecrireLocal(){try{localStorage.setItem("diapolofx",JSON.stringify({reglages,plan,mouvements,perso,trades:[...trades.values()]}));return true}catch(e){dire("Enregistrement impossible dans ce navigateur. Exportez vos trades en CSV.");return false}}
+async function sauver(mois){
+  if(local)return ecrireLocal();
+  if(!refMois){dire("Ce changement reste affiché mais ne sera pas conservé : l'enregistrement est indisponible ici.");return false}
+  try{
+    for(const m of mois){const l=[...trades.values()].filter(t=>t.date.slice(0,7)===m);if(l.length)await refMois.doc(m).set({trades:l});else await refMois.doc(m).delete()}
+    return true;
+  }catch(e){dire("Enregistrement impossible ("+(e.code||"erreur")+"). Gardez votre fichier d'origine et réessayez.");return false}
+}
+async function sauverProfil(ok){
+  if(local){if(ecrireLocal())dire(ok);return}
+  if(!refJournal){dire("Changement appliqué mais non conservé : l'enregistrement est indisponible ici.");return}
+  try{await refJournal.set({reglages,plan,mouvements,perso});dire(ok)}catch(e){dire("Enregistrement impossible. Réessayez.")}
+}
+$("fReg").onsubmit=e=>{e.preventDefault();reglages={v:3,capital:+$("rCapital").value,capitalBT:+$("rCapitalBT").value,devise:$("rDevise").value,risque:+$("rRisque").value,be:+$("rBE").value};rendre();sauverProfil("Réglages enregistrés.")};
+$("fPlan").onsubmit=e=>{e.preventDefault();plan={v:2,texte:$("pTexte").value,j:+$("pJ").value||1,s:+$("pS").value||4,m:+$("pM").value||12};rendre();sauverProfil("Plan enregistré.")};
+$("fMouv").onsubmit=e=>{e.preventDefault();mouvements.push({date:$("mDate").value,montant:+$("mType").value*+$("mMontant").value});$("fMouv").reset();rendre();sauverProfil("Mouvement enregistré.")};
+$("mouvs").onclick=e=>{if(e.target.dataset.m!==undefined){mouvements.splice(+e.target.dataset.m,1);rendre();sauverProfil("Mouvement supprimé.")}};
+
+/* ---- Captures : IndexedDB (fichier téléchargé) ou base privée (en ligne) ---- */
+let refImages=null, images=[null,null,null], changees=[false,false,false], caseActive=null, memoire=new Map();
+const NOMS=["Prise de position","Gestion (management)","Clôture"], SUFF=["","~gestion","~cloture"];
+const presentes=t=>t?(t.imgs||[!!t.img,false,false]):[false,false,false];
+const cle=id=>id.replace(/[^A-Za-z0-9_.~:@+-]/g,"_");
+function idb(){return new Promise((ok,ko)=>{const q=indexedDB.open("diapolofx",1);q.onupgradeneeded=()=>q.result.createObjectStore("images");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+async function opIdb(mode,f){const b=await idb();return new Promise((ok,ko)=>{const tx=b.transaction("images",mode),q=f(tx.objectStore("images"));tx.oncomplete=()=>{b.close();ok(q.result)};tx.onerror=tx.onabort=()=>{b.close();ko(tx.error)}})}
+async function lireImage(id){if(local)return opIdb("readonly",o=>o.get(id));if(refImages){const d=await refImages.doc(cle(id)).get();return d.exists?d.data().image:null}return memoire.get(id)}
+async function ecrireImage(id,v){
+  if(local)return opIdb("readwrite",o=>v?o.put(v,id):o.delete(id));
+  if(refImages)return v?refImages.doc(cle(id)).set({image:v}):refImages.doc(cle(id)).delete();
+  v?memoire.set(id,v):memoire.delete(id)}
+async function reduire(fichier){
+  const b=await createImageBitmap(fichier);let l=Math.min(1600,b.width),q=.85,u;
+  do{const c=document.createElement("canvas");c.width=Math.round(l);c.height=Math.round(b.height*l/b.width);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+    u=c.toDataURL("image/jpeg",q);if(q>.6)q-=.1;else l*=.85}while(u.length>230000&&l>300);
+  return u}
+function montrer(i,u){images[i]=u||null;const m=$("apImg"+i);m.hidden=$("bRetirer"+i).hidden=!u;if(u)m.src=u;else m.removeAttribute("src")}
+async function choisir(i,f){if(!f)return;try{const u=await reduire(f);montrer(i,u);changees[i]=true}catch(e){dire("Cette image n'a pas pu être lue. Essayez une capture PNG ou JPEG.")}}
+for(const i of [0,1,2]){
+  $("tImage"+i).onchange=e=>choisir(i,e.target.files[0]);
+  $("bRetirer"+i).onclick=()=>{montrer(i,null);changees[i]=true;$("tImage"+i).value=""};
+}
+const activer=e=>{const c=e.target.closest("[data-case]");if(!c)return;caseActive=+c.dataset.case;for(const x of document.querySelectorAll("[data-case]"))x.classList.toggle("active",x===c)};
+$("fTrade").addEventListener("click",activer);$("fTrade").addEventListener("focusin",activer);
+document.addEventListener("paste",e=>{if($("ajout").hidden)return;const x=[...e.clipboardData.items].find(x=>x.type.startsWith("image/"));if(!x)return;e.preventDefault();
+  const i=caseActive??images.findIndex(u=>!u);if(i<0){dire("Les trois cases sont remplies. Cliquez sur celle à remplacer.");return}choisir(i,x.getAsFile());caseActive=null;for(const c of document.querySelectorAll("[data-case]"))c.classList.remove("active")});
+$("bFermer").onclick=()=>{$("visio").hidden=true};
+
+/* ---- Import ---- */
+const nombre=s=>{let v=String(s??"").replace(/[\s\u00a0\u202f]/g,"");if(v.includes(",")&&!v.includes("."))v=v.replace(",",".");else v=v.replace(/,/g,"");return v===""?NaN:Number(v)};
+function dateISO(s){
+  let m=String(s).trim().match(/^(\d{4})[.\-\/](\d\d)[.\-\/](\d\d)(?:[ T](\d\d:\d\d))?/);
+  if(m)return `${m[1]}-${m[2]}-${m[3]}T${m[4]||"00:00"}`;
+  m=String(s).trim().match(/^(\d\d)[.\-\/](\d\d)[.\-\/](\d{4})(?:[ T](\d\d:\d\d))?/);
+  return m?`${m[3]}-${m[2]}-${m[1]}T${m[4]||"00:00"}`:null;
+}
+const trade=(id,date,paire,sens,profit)=>({id,date,paire:String(paire).toUpperCase().slice(0,20),sens,profit:Math.round(profit*100)/100,ut:"",note:"",erreur:"",risque:0,compte,debut:"",pe:"",ps:"",px:"",lot:""});
+function lireHTML(texte){
+  const doc=new DOMParser().parseFromString(texte,"text/html"),res=[];
+  for(const tr of doc.querySelectorAll("tr")){
+    const c=[...tr.children].filter(td=>!td.classList.contains("hidden")).map(td=>td.textContent.trim());
+    const type=i=>/^(buy|sell)$/i.test(c[i]||""),sens=i=>c[i].toLowerCase()==="buy"?"achat":"vente";
+    if(c.length===13&&dateISO(c[0])&&type(3)&&dateISO(c[8])){const p=nombre(c[10])+nombre(c[11])+nombre(c[12]);if(isFinite(p))res.push({...trade(`mt5-${c[1]}-${dateISO(c[8])}-${c[4]}`,dateISO(c[8]),c[2],sens(3),p),debut:dateISO(c[0]),lot:c[4],pe:c[5],ps:c[6],px:c[9]})}
+    else if(c.length===14&&dateISO(c[1])&&type(2)&&dateISO(c[8])){const p=nombre(c[10])+nombre(c[11])+nombre(c[12])+nombre(c[13]);if(isFinite(p))res.push({...trade(`mt4-${c[0]}`,dateISO(c[8]),c[4],sens(2),p),debut:dateISO(c[1]),lot:c[3],pe:c[5],ps:c[6],px:c[9]})}
+  }
+  return res;
+}
+function lireCSV(texte){
+  const lignes=texte.split(/\r?\n/).filter(l=>l.trim());if(lignes.length<2)return [];
+  const sep=lignes[0].includes(";")?";":lignes[0].includes("\t")?"\t":",";
+  const couper=l=>{const out=[];let cur="",q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){cur+='"';i++}else q=!q}else if(ch===sep&&!q){out.push(cur);cur=""}else cur+=ch}out.push(cur);return out};
+  const h=couper(lignes[0].replace(/^\ufeff/,"")).map(x=>x.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  const col=(...n)=>h.findIndex(x=>n.includes(x));
+  const iD=col("date","sortie","close time"),iP=col("paire","symbole","symbol"),iS=col("sens","type"),iR=col("profit","resultat"),iU=col("ut"),iN=col("note"),iE=col("erreur"),iK=col("risque"),iI=col("id"),iC=col("compte");
+  if(iD<0||iP<0||iR<0)return [];
+  const vus={},res=[];
+  for(const l of lignes.slice(1)){
+    const c=couper(l),d=dateISO(c[iD]||""),pr=nombre(c[iR]);if(!d||!isFinite(pr)||!c[iP])continue;
+    const base=`csv-${d}-${c[iP]}-${pr}`;vus[base]=(vus[base]||0)+1;
+    const t=trade(iI>=0&&c[iI]?c[iI]:base+"-"+vus[base],d,c[iP],/sell|vente/i.test(c[iS]||"")?"vente":"achat",pr);
+    t.ut=c[iU]||"";t.note=c[iN]||"";t.erreur=c[iE]||"";t.risque=iK>=0?nombre(c[iK])||0:0;t.debut=dateISO(c[col("debut")]||"")||"";for(const[k,n]of[["pe","prix_entree"],["ps","stop"],["px","prix_sortie"],["lot","lot"]])t[k]=c[col(n)]||"";t.strategie=c[col("strategie")]||"";try{const o=JSON.parse(c[col("champs")]||"{}");t.champs=Object.fromEntries(Object.entries(o).filter(([k,v])=>typeof v==="string"))}catch(x){}if(/^(reel|backtest)$/.test(c[iC]||""))t.compte=c[iC];if(t.compte==="backtest"&&!(iI>=0&&c[iI]))t.id="bt-"+t.id;res.push(t);
+  }
+  return res;
+}
+$("fichier").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const o=new Uint8Array(await f.arrayBuffer());
+  const enc=o[0]===255&&o[1]===254?"utf-16le":o[0]===254&&o[1]===255?"utf-16be":"utf-8";
+  const texte=new TextDecoder(enc).decode(o);
+  const lus=/<table|<tr/i.test(texte)?lireHTML(texte):lireCSV(texte);
+  if(!lus.length){dire("Aucun trade reconnu dans ce fichier. Utilisez le rapport HTML de MT4 ou MT5, ou un CSV avec les colonnes date, paire, sens, profit.");return}
+  exemple=null;const mois=new Set();let neufs=0;
+  for(const t of lus){if(t.compte==="backtest"&&/^mt/.test(t.id))t.id="bt-"+t.id;if(trades.has(t.id))continue;trades.set(t.id,t);mois.add(t.date.slice(0,7));neufs++}
+  rendre();dire("Enregistrement en cours…");
+  if(await sauver(mois))dire(`${neufs} trades ajoutés, ${lus.length-neufs} déjà présents. Vérifiez le risque par trade dans les réglages.`);
+};
+
+/* ---- Trades ---- */
+function ouvrir(t){
+  edition=t?t.id:null;$("fTrade").reset();$("titreForm").textContent=t?"Modifier le trade":"Nouveau trade";
+  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;$("tUt").value=t.ut;$("tProfit").value=t.profit;$("tRisque").value=t.risque||"";$("tErreur").value=t.erreur||"";$("tNote").value=t.note}
+  champsForm(t);changees=[false,false,false];caseActive=null;for(const i of [0,1,2])montrer(i,null);
+  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPs").value=t.ps||"";$("tPx").value=t.px||"";$("tLot").value=t.lot||"";
+    presentes(t).forEach((a,i)=>{if(a)lireImage(t.id+SUFF[i]).then(u=>{if(edition===t.id&&!changees[i])montrer(i,u)}).catch(()=>dire("Une capture n'a pas pu être chargée."))})}
+  $("ajout").hidden=false;$("ajout").scrollIntoView({block:"nearest"});$("tDate").focus();
+}
+$("bAjout").onclick=()=>ouvrir(null);$("bAnnuler").onclick=()=>{$("ajout").hidden=true};
+$("fTrade").onsubmit=async e=>{
+  e.preventDefault();exemple=null;
+  const ancien=edition&&trades.get(edition);
+  const t=trade(edition||"m-"+Date.now().toString(36),$("tDate").value.slice(0,16),$("tPaire").value.trim(),$("tSens").value,+$("tProfit").value);
+  if(ancien)t.compte=ancien.compte||"reel";t.debut=$("tDebut").value.slice(0,16);t.pe=$("tPe").value;t.ps=$("tPs").value;t.px=$("tPx").value;t.lot=$("tLot").value;
+  if(t.debut&&t.debut>t.date){dire("La date de début doit être avant la date de fin.");return}
+  const avant=presentes(ancien);t.imgs=[0,1,2].map(i=>changees[i]?!!images[i]:avant[i]);
+  t.strategie=$("tStrat").value;t.champs={...(ancien&&ancien.champs)};for(const x of $("tChamps").querySelectorAll("select")){if(x.value)t.champs[x.dataset.nom]=x.value;else delete t.champs[x.dataset.nom]}
+  t.ut=$("tUt").value;t.erreur=$("tErreur").value;t.note=$("tNote").value.slice(0,80);t.risque=+$("tRisque").value||0;
+  const mois=new Set([t.date.slice(0,7)]);if(ancien)mois.add(ancien.date.slice(0,7));
+  const nouvelles=[...images],modif=[...changees];
+  trades.set(t.id,t);$("ajout").hidden=true;dire("");rendre();
+  for(const i of [0,1,2])if(modif[i]){try{await ecrireImage(t.id+SUFF[i],nouvelles[i])}catch(x){t.imgs[i]=avant[i];rendre();dire("Une capture n'a pas pu être enregistrée. Gardez l'image et réessayez.")}}
+  await sauver(mois);
+};
+$("liste").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.voir){const v=trades.get(b.dataset.voir);
+    try{let h="";for(const [i,a] of presentes(v).entries())if(a){const u=await lireImage(v.id+SUFF[i]);if(u&&u.startsWith("data:image/"))h+=`<h2>${i+1}. ${NOMS[i]}</h2><img alt="${NOMS[i]}" src="${esc(u)}" style="max-width:100%;margin:6px 0 14px">`}
+      if(!h)throw 0;$("visioListe").innerHTML=h;$("visioTitre").textContent=v.paire+" du "+v.date.replace("T"," ");$("visio").hidden=false;$("visio").scrollIntoView()}catch(x){dire("Captures introuvables dans ce navigateur.")}return}
+  if(b.dataset.mod){ouvrir(trades.get(b.dataset.mod));return}
+  const id=b.dataset.sup;if(aSupprimer!==id){aSupprimer=id;rendre();return}
+  const t=trades.get(id);aSupprimer=null;if(!t)return;trades.delete(id);$("visio").hidden=true;rendre();presentes(t).forEach((a,i)=>{if(a)ecrireImage(id+SUFF[i],null).catch(()=>{})});await sauver([t.date.slice(0,7)]);
+};
+$("bExemple").onclick=()=>{
+  const r=[2.4,-1,-0.6,0,3.1,-1,1.5,-0.8,5.2,-1,0.9,-1],y=new Date().getFullYear();
+  exemple=r.map((v,i)=>trade("ex"+i,`${i<3?y-1:y}-${String(i%12+1).padStart(2,"0")}-10T10:00`,i%2?"XAGUSD":"XAUUSD",i%3?"achat":"vente",v*reglages.risque));
+  dire("EXEMPLE FICTIF : ces trades ne sont pas les vôtres et ne sont pas enregistrés. Rechargez la page pour revenir à votre journal.");rendre();
+};
+$("bExport").onclick=async()=>{
+  const q=s=>{let v=String(s??"");if(/^[=+\-@]/.test(v)&&isNaN(Number(v)))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv="id;date;paire;sens;ut;profit;risque;erreur;note;compte;debut;prix_entree;stop;prix_sortie;lot;strategie;champs\n"+[...trades.values()].map(t=>[t.id,t.date,t.paire,t.sens,t.ut,t.profit,t.risque||"",t.erreur,t.note,t.compte||"reel",t.debut,t.pe,t.ps,t.px,t.lot,t.strategie,t.champs?JSON.stringify(t.champs):""].map(q).join(";")).join("\n");
+  try{await downloads.save({filename:"diapolo-fx.csv",data:"\ufeff"+csv})}catch(e){if(e.code!=="declined")dire("Export impossible ici.")}
+};
+
+const DEV=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"];
+$("paires").innerHTML=["XAUUSD","XAGUSD","SPX500","Volatility 10 Index","Volatility 25 Index","Volatility 50 Index","Volatility 75 Index","Volatility 100 Index","Boom 500 Index","Boom 1000 Index","Crash 500 Index","Crash 1000 Index",...DEV.flatMap((a,i)=>DEV.slice(i+1).map(b=>a+b))].map(x=>`<option value="${x}"></option>`).join("");
+
+/* ---- Sauvegarde complète ---- */
+$("bSauve").onclick=async()=>{
+  if(!downloads){dire("Le téléchargement est impossible ici.");return}
+  try{const imgs={};for(const t of trades.values())for(const [i,a] of presentes(t).entries())if(a){const u=await lireImage(t.id+SUFF[i]);if(!u)throw new Error("capture");imgs[t.id+SUFF[i]]=u}
+    await downloads.save({filename:`diapolo-fx-sauvegarde-${jour(new Date())}.json`,data:JSON.stringify({app:"diapolofx",version:1,reglages,plan,mouvements,perso,trades:[...trades.values()],images:imgs})});
+    dire(`Sauvegarde préparée : ${trades.size} trades et ${Object.keys(imgs).length} captures. Vérifiez le fichier dans vos téléchargements.`)}
+  catch(e){if(e.code!=="declined")dire("La sauvegarde a échoué. Aucun fichier complet n'a été créé.")}
+};
+$("restaurer").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=="diapolofx"||!Array.isArray(d.trades))throw 0;
+    const bons=d.trades.filter(t=>t&&typeof t.id==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t.date)&&Number.isFinite(t.profit)&&typeof t.paire==="string");
+    const anciensMois=bons.map(t=>trades.get(t.id)).filter(Boolean).map(t=>t.date.slice(0,7));
+    for(const [k,u] of Object.entries(d.images||{}))if(typeof u==="string"&&u.startsWith("data:image/"))await ecrireImage(k,u);
+    if(d.reglages&&d.reglages.risque>0&&d.reglages.capital>0)reglages={...reglages,...d.reglages};
+    if(d.plan&&typeof d.plan.texte==="string")plan={...plan,...d.plan};
+    if(Array.isArray(d.mouvements))mouvements=d.mouvements.filter(m=>m&&Number.isFinite(m.montant));
+    if(d.perso&&Array.isArray(d.perso.strategies)&&Array.isArray(d.perso.champs))perso=d.perso;
+    exemple=null;for(const t of bons)trades.set(t.id,t);
+    rendre();
+    if(!await sauver(new Set([...anciensMois,...bons.map(t=>t.date.slice(0,7))])))return;
+    await sauverProfil(`Sauvegarde restaurée : ${bons.length} trades.`);
+  }catch(x){dire("Ce fichier n'a pas pu être restauré. Choisissez une sauvegarde Diapolo FX (.json).")}
+};
+
+/* ---- Démarrage ---- */
+(async()=>{
+  try{mode(localStorage.getItem("clair")==="1")}catch(e){}
+  aller("tableau");rendre();
+  if(!window.claude){
+    local=true;
+    downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".json")?"application/json":"text/csv"}));a.download=filename;a.click()}};
+    try{const d=JSON.parse(localStorage.getItem("diapolofx")||"null");if(d){charger(d);for(const t of d.trades||[])trades.set(t.id,t)}
+      $("etat").textContent="Données gardées sur cet appareil. Faites une sauvegarde chaque semaine."}
+    catch(e){local=false;$("etat").textContent="Enregistrement indisponible dans ce navigateur."}
+    rendre();return;
+  }
+  const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
+  try{
+    use("downloads").then(d=>{downloads=d;rendre()});
+    const [db,user]=await Promise.all([use("db"),use("user")]);
+    const uid=user?await user.id():null;
+    if(!db||!uid){$("etat").textContent="Enregistrement indisponible : les données seront perdues à la fermeture.";return}
+    const ref=db.doc(`data/users/${uid}/journal`),snap=await ref.get();
+    if(snap.exists)charger(snap.data());
+    const mois=ref.collection("mois"),q=await mois.limit(1000).get();
+    for(const d of q.docs)for(const t of d.data().trades||[])trades.set(t.id,{erreur:"",...t});
+    refJournal=ref;refMois=mois;refImages=ref.collection("images");
+    $("etat").textContent="Vos données sont enregistrées et visibles par vous seul.";
+    rendre();
+  }catch(e){$("etat").textContent="Journal non chargé. Rechargez la page avant de saisir des données."}
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js");navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});</script>
+</body></html>
