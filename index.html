@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
 <style>
 /* Mise en page : bandeau + onglets, chiffres clés compacts, courbe + année, calendrier. Bleu fort par défaut, version claire au choix. */
-:root{--bg:#0a2230;--carte:#123545;--creux:#0e2b3a;--texte:#f1f7f7;--doux:#a3c0c6;--ligne:#245264;--accent:#5b9be8;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#16405a;--bleu:#5b9be8;color-scheme:dark}
+:root{--bg:#0a2230;--carte:#123545;--creux:#0e2b3a;--texte:#f1f7f7;--doux:#a3c0c6;--ligne:#245264;--accent:#2e90ff;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#16405a;--bleu:#2e90ff;color-scheme:dark}
 :root[data-mode="clair"]{--bg:#edf4f7;--carte:#fff;--creux:#f2f8fa;--texte:#102a43;--doux:#52707f;--ligne:#cfe0e7;--accent:#087f68;--sur:#fff;--gain:#087a50;--perte:#b4232f;--alerte:#dcf2ee;--bleu:#1766c2;color-scheme:light}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--texte);font:13px/1.45 Inter,system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -71,7 +71,7 @@ table.mini td{padding:4px 2px;border:0}
   <label>Résultat net (argent)<input id="tProfit" type="number" step="any" required></label>
   <label>Risque initial, si différent<input id="tRisque" type="number" step="any" min="0"></label>
   <label>Erreur commise<select id="tErreur"><option value="">Aucune</option><option>Entrée sans clôture</option><option>Entrée trop tôt</option><option>Stop non respecté</option><option>Stop déplacé trop vite</option><option>Risque trop grand</option><option>Hors du plan</option><option>Émotion (peur, revanche)</option></select></label>
-  <label>Figure ou note<input id="tNote" placeholder="Double bottom"></label>
+  <label>Figure<select id="tNote"><option value="">Aucune</option><option>Double top</option><option>Double bottom</option><option>Épaule-tête-épaule</option><option>Épaule-tête-épaule inversée</option><option>Consolidation</option></select></label>
   <div class="champs" id="tChamps"></div>
   <div class="captures">
     <div class="case" data-case="0" tabindex="0"><label>1. Prise de position<input id="tImage0" type="file" accept="image/*"></label><img id="apImg0" alt="1. Prise de position" hidden><button type="button" id="bRetirer0" hidden>Retirer</button></div>
@@ -419,7 +419,7 @@ $("fichier").onchange=async e=>{
 /* ---- Trades ---- */
 function ouvrir(t){
   edition=t?t.id:null;$("fTrade").reset();$("titreForm").textContent=t?"Modifier le trade":"Nouveau trade";
-  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;$("tUt").value=t.ut;$("tProfit").value=t.profit;$("tRisque").value=t.risque||"";$("tErreur").value=t.erreur||"";$("tNote").value=t.note}
+  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;$("tUt").value=t.ut;$("tProfit").value=t.profit;$("tRisque").value=t.risque||"";$("tErreur").value=t.erreur||"";{const n=t.note||"",z=$("tNote");if(n&&![...z.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=o.textContent=n;z.append(o)}z.value=n}}
   champsForm(t);changees=[false,false,false];caseActive=null;for(const i of [0,1,2])montrer(i,null);
   if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPs").value=t.ps||"";$("tPx").value=t.px||"";$("tLot").value=t.lot||"";
     presentes(t).forEach((a,i)=>{if(a)lireImage(t.id+SUFF[i]).then(u=>{if(edition===t.id&&!changees[i])montrer(i,u)}).catch(()=>dire("Une capture n'a pas pu être chargée."))})}
