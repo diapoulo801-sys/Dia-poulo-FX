@@ -39,12 +39,21 @@ table.mini td{padding:4px 2px;border:0}
 #nav strong{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:.06em;padding:8px 8px 4px}#nav button{text-align:left;background:none;border-color:transparent;padding:8px}#nav button[aria-pressed="true"]{background:var(--accent);color:var(--sur)}
 .champs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
 @media (max-width:760px){.corps,.grille{grid-template-columns:minmax(0,1fr)}#nav{position:static;flex-direction:row;flex-wrap:wrap}#nav strong{width:100%}}
+body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.lecture #compte{display:none!important}
 </style>
 <main>
 <div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
   <h1>Diapolo <span>FX</span></h1>
   <p style="color:var(--doux)">Votre journal de trading, gardé dans votre compte et retrouvé sur tous vos appareils.</p>
   <p><button class="plein" id="bGoogle">Continuer avec Google</button></p>
+  <p style="color:var(--doux);margin:6px 0">ou avec une adresse e-mail</p>
+  <form id="fMail" style="display:grid;gap:8px;text-align:left">
+    <label>Adresse e-mail<input id="eMail" type="email" autocomplete="email" required></label>
+    <label>Mot de passe (6 caractères minimum)<input id="eMdp" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button class="plein" id="eEntrer">Se connecter</button>
+    <button type="button" id="eCreer">Créer un compte</button>
+    <button type="button" id="eOubli">Mot de passe oublié ?</button>
+  </form>
   <p id="msgEntree" role="alert" style="color:var(--perte)"></p>
   <p><button id="bSansCompte">Utiliser sans compte (données sur cet appareil)</button></p>
 </div></div>
@@ -138,6 +147,16 @@ table.mini td{padding:4px 2px;border:0}
 <form id="fMouv"><label>Date<input id="mDate" type="date" required></label><label>Type<select id="mType"><option value="1">Dépôt</option><option value="-1">Retrait</option></select></label><label>Montant<input id="mMontant" type="number" step="any" min="0.01" required></label><button class="plein">Enregistrer</button></form>
 <div class="defile" id="mouvs"></div></section></div>
 
+<div class="vue" data-vue="profil" hidden><section><h2>Mon profil</h2>
+<div class="rang" style="align-items:center"><img id="prPhoto" alt="" width="56" height="56" referrerpolicy="no-referrer" style="border-radius:50%;display:none"><div><strong id="prEmail"></strong><br><small id="prInfo"></small></div></div>
+<form id="fProfil"><label>Nom affiché<input id="prNom" maxlength="40" placeholder="Votre nom"></label><button class="plein">Enregistrer mon profil</button></form>
+<p>Capital, risque par trade et devise : voir la rubrique « Réglages ».</p>
+<div class="rang"><button id="prMdp">Changer mon mot de passe (par e-mail)</button><button id="prSortie">Se déconnecter</button></div></section></div>
+<div class="vue" data-vue="partage" hidden><section><h2>Partager mes trades</h2>
+<p>Créez un lien en lecture seule. La personne voit les trades enregistrés <strong>jusqu'à aujourd'hui</strong>, sans les captures d'écran. Les trades ajoutés plus tard n'apparaissent pas : créez un nouveau lien pour les partager. Vous pouvez supprimer un lien à tout moment.</p>
+<label>Compte à partager<select id="shCompte"><option value="reel">Compte réel</option><option value="backtest">Backtest</option></select></label>
+<div><button class="plein" id="shCreer">Créer le lien</button></div>
+<p id="shMsg" role="status"></p><div id="shListe"></div></section></div>
 <div class="vue" data-vue="reglages" hidden><section><h2>Réglages</h2>
 <form id="fReg">
   <label>Capital de départ<input id="rCapital" type="number" step="any" min="0.01" required></label>
@@ -151,6 +170,8 @@ table.mini td{padding:4px 2px;border:0}
 </main>
 <script>
 const $=id=>document.getElementById(id);
+let lecture=false,profil={nom:""},partages=[];
+const MENU_L={"Journal partagé":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses"}};
 let reglages={capital:6000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
 let compte="reel", local=false;
 const capital=()=>compte==="reel"?reglages.capital:reglages.capitalBT;
@@ -159,6 +180,7 @@ let plan={texte:"",j:1,s:4,m:12,v:2};
 function charger(d){
   if(d.reglages){const r=d.reglages;reglages={...reglages,...r};if(r.v!==3){reglages.devise="USD";reglages.v=3}if(r.capital===10000&&r.risque===100){reglages.capital=6000;reglages.risque=50}}
   if(d.plan){if(d.plan.v===2)plan={...plan,...d.plan};else if(d.plan.texte&&d.plan.texte!==ANCIEN)plan.texte+="\n\nMON ANCIEN TEXTE\n"+d.plan.texte}
+  if(d.profil)profil=d.profil;if(Array.isArray(d.partages))partages=d.partages;
   if(d.perso)perso=d.perso;if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
 }
 let mouvements=[];
@@ -303,13 +325,14 @@ function champsForm(t){
 }
 
 /* ---- Onglets et commandes ---- */
-const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses",plan:"Plan de trading"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages"}};
+const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses",plan:"Plan de trading"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
 function aller(v){
   $("visio").hidden=true;
-  $("nav").innerHTML=Object.entries(MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
+  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
   if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
   for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
   if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
+  if(v==="profil")remplirProfil();if(v==="partage")rendrePartages();
   if(v==="plan"){$("pTexte").value=plan.texte;$("pJ").value=plan.j;$("pS").value=plan.s;$("pM").value=plan.m}
 }
 $("nav").onclick=e=>{if(e.target.dataset.v)aller(e.target.dataset.v)};
@@ -326,7 +349,7 @@ $("compte").onchange=e=>{compte=e.target.value;exemple=null;limite=50;$("ajout")
 $("bPlus").onclick=()=>{limite+=100;rendre()};
 
 /* ---- Enregistrement ---- */
-function ecrireLocal(){try{localStorage.setItem("diapolofx",JSON.stringify({reglages,plan,mouvements,perso,trades:[...trades.values()]}));return true}catch(e){dire("Enregistrement impossible dans ce navigateur. Exportez vos trades en CSV.");return false}}
+function ecrireLocal(){try{localStorage.setItem("diapolofx",JSON.stringify({reglages,plan,mouvements,perso,profil,partages,trades:[...trades.values()]}));return true}catch(e){dire("Enregistrement impossible dans ce navigateur. Exportez vos trades en CSV.");return false}}
 async function sauver(mois){
   if(local)return ecrireLocal();
   if(!refMois){dire("Ce changement reste affiché mais ne sera pas conservé : l'enregistrement est indisponible ici.");return false}
@@ -338,7 +361,7 @@ async function sauver(mois){
 async function sauverProfil(ok){
   if(local){if(ecrireLocal())dire(ok);return}
   if(!refJournal){dire("Changement appliqué mais non conservé : l'enregistrement est indisponible ici.");return}
-  try{await refJournal.set({reglages,plan,mouvements,perso});dire(ok)}catch(e){dire("Enregistrement impossible. Réessayez.")}
+  try{await refJournal.set({reglages,plan,mouvements,perso,profil,partages});dire(ok)}catch(e){dire("Enregistrement impossible. Réessayez.")}
 }
 $("fReg").onsubmit=e=>{e.preventDefault();reglages={v:3,capital:+$("rCapital").value,capitalBT:+$("rCapitalBT").value,devise:$("rDevise").value,risque:+$("rRisque").value,be:+$("rBE").value};rendre();sauverProfil("Réglages enregistrés.")};
 $("fPlan").onsubmit=e=>{e.preventDefault();plan={v:2,texte:$("pTexte").value,j:+$("pJ").value||1,s:+$("pS").value||4,m:+$("pM").value||12};rendre();sauverProfil("Plan enregistré.")};
@@ -512,16 +535,19 @@ function demarrerLocal(msg){
   $("bCompte").onclick=()=>{try{localStorage.removeItem("modelocal")}catch(e){}location.reload()};
   rendre();
 }
+let FBX=null;
 async function demarrerWeb(){
+  const mp=location.hash.match(/^#partage=([A-Za-z0-9]{16,64})$/);
   let sans="";try{sans=localStorage.getItem("modelocal")||""}catch(e){}
-  if(sans){demarrerLocal();return}
+  if(sans&&!mp){demarrerLocal();return}
   let A,AU,FS;
   try{[A,AU,FS]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")])}
-  catch(e){demarrerLocal("Connexion au compte impossible (internet ?). Données de cet appareil affichées.");return}
+  catch(e){if(mp){lecture=true;document.body.classList.add("lecture");aller("tableau");$("etat").textContent="Impossible de charger ce journal partagé (internet ?).";return}demarrerLocal("Connexion au compte impossible (internet ?). Données de cet appareil affichées.");return}
   const app=A.initializeApp(CFG),auth=AU.getAuth(app);
-  let dbx;try{dbx=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()})})}catch(e){dbx=FS.getFirestore(app)}
+  let dbx;try{dbx=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()}),ignoreUndefinedProperties:true})}catch(e){dbx=FS.getFirestore(app)}
   const D=p=>{const r=FS.doc(dbx,p);return {get:async()=>{const x=await FS.getDoc(r);return {exists:x.exists(),data:()=>x.data()}},set:d=>FS.setDoc(r,d),delete:()=>FS.deleteDoc(r),collection:n=>C(p+"/"+n)}};
   const C=p=>({doc:id=>D(p+"/"+id),limit:n=>({get:async()=>{const q=await FS.getDocs(FS.query(FS.collection(dbx,p),FS.limit(n)));return {docs:q.docs.map(d=>({data:()=>d.data()}))}}})});
+  if(mp){await afficherPartage(FS,dbx,mp[1]);return}
   const user=await new Promise(ok=>{const off=AU.onAuthStateChanged(auth,u=>{off();ok(u)})});
   if(!user){
     $("entree").style.display="grid";$("etat").textContent="";
@@ -536,8 +562,15 @@ async function demarrerWeb(){
         $("msgEntree").textContent=e.code==="auth/unauthorized-domain"?"Ce site n'est pas encore autorisé dans Firebase (domaines autorisés).":"Connexion impossible ("+(e.code||"erreur")+"). Réessayez.";
       }
     };
+    const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"E-mail ou mot de passe incorrect.","auth/user-not-found":"E-mail ou mot de passe incorrect.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail. Cliquez sur « Se connecter ».","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-email":"Adresse e-mail invalide.","auth/operation-not-allowed":"La connexion par e-mail n'est pas encore activée dans Firebase.","auth/too-many-requests":"Trop d'essais. Attendez quelques minutes."}[e.code]||"Connexion impossible ("+(e.code||"erreur")+").");
+    const mail=async f=>{$("msgEntree").textContent="";try{await f();location.reload()}catch(e){$("msgEntree").textContent=err(e)}};
+    $("fMail").onsubmit=ev=>{ev.preventDefault();mail(()=>AU.signInWithEmailAndPassword(auth,$("eMail").value.trim(),$("eMdp").value))};
+    $("eCreer").onclick=()=>{if($("fMail").reportValidity())mail(()=>AU.createUserWithEmailAndPassword(auth,$("eMail").value.trim(),$("eMdp").value))};
+    $("eOubli").onclick=async()=>{const m=$("eMail").value.trim();if(!m){$("msgEntree").textContent="Écrivez d'abord votre e-mail ci-dessus.";return}
+      try{await AU.sendPasswordResetEmail(auth,m);$("msgEntree").style.color="var(--gain)";$("msgEntree").textContent="E-mail envoyé : ouvrez-le pour choisir un nouveau mot de passe."}catch(e){$("msgEntree").style.color="";$("msgEntree").textContent=err(e)}};
     return;
   }
+  FBX={FS,dbx,AU,auth,user};
   $("bCompte").hidden=false;$("bCompte").textContent="Se déconnecter";
   $("bCompte").onclick=async()=>{await AU.signOut(auth);location.reload()};
   try{
@@ -563,6 +596,71 @@ async function migrerLocal(d){
     rendre();
     if(await sauver(new Set(tous.map(t=>t.date.slice(0,7)))))await sauverProfil("Données de cet appareil copiées dans votre compte.");
   }catch(e){dire("La copie vers le compte a échoué. Réessayez ou utilisez la sauvegarde (fichier).")}
+}
+
+/* ---- Profil et partage ---- */
+function remplirProfil(){
+  const u=FBX&&FBX.user,im=$("prPhoto");
+  $("prNom").value=profil.nom||(u&&u.displayName)||"";
+  $("prEmail").textContent=u?(u.email||""):"Non connecté";
+  $("prInfo").textContent=u?"Connecté avec "+(u.providerData[0]&&u.providerData[0].providerId==="google.com"?"Google":"e-mail et mot de passe"):"Données gardées sur cet appareil. Connectez-vous pour les retrouver partout.";
+  if(u&&u.photoURL){im.src=u.photoURL;im.style.display=""}else im.style.display="none";
+  $("prMdp").hidden=!u;$("prSortie").hidden=!u;
+}
+$("fProfil").onsubmit=e=>{e.preventDefault();profil={...profil,nom:$("prNom").value.trim().slice(0,40)};sauverProfil("Profil enregistré.")};
+$("prSortie").onclick=()=>$("bCompte").click();
+$("prMdp").onclick=async()=>{
+  const u=FBX&&FBX.user;if(!u)return;
+  if(u.providerData[0]&&u.providerData[0].providerId==="google.com"){dire("Votre compte utilise Google : le mot de passe se change dans votre compte Google.");return}
+  try{await FBX.AU.sendPasswordResetEmail(FBX.auth,u.email);dire("E-mail envoyé à "+u.email+" pour changer le mot de passe.")}catch(e){dire("Envoi impossible. Réessayez.")}
+};
+const lienPartage=id=>location.origin+location.pathname+"#partage="+id;
+function jeton(){return Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("")}
+function rendrePartages(){
+  const ok=!!FBX;$("shCreer").disabled=!ok;
+  $("shMsg").textContent=ok?"":"Le partage est disponible quand vous êtes connecté avec un compte.";
+  $("shListe").innerHTML=partages.slice().reverse().map(p=>`<div class="note" style="margin-top:8px"><div>${esc(p.compte==="backtest"?"Backtest":"Compte réel")} · ${esc(p.total)} trades · créé le ${esc((p.date||"").slice(0,10))}</div><input readonly value="${esc(lienPartage(p.id))}" onfocus="this.select()" aria-label="Lien de partage"><div class="rang"><button data-cp="${esc(p.id)}">Copier le lien</button><button data-supp="${esc(p.id)}">Supprimer ce lien</button></div></div>`).join("");
+}
+$("shCreer").onclick=async()=>{
+  if(!FBX)return;
+  const cpt=$("shCompte").value,L=[...trades.values()].filter(t=>(t.compte||"reel")===cpt);
+  if(!L.length){$("shMsg").textContent="Aucun trade dans ce compte.";return}
+  $("shCreer").disabled=true;$("shMsg").textContent="Création du lien…";
+  try{
+    const {FS,dbx,user}=FBX,id=jeton();
+    const K=["id","date","debut","paire","sens","ut","profit","risque","strategie","champs","erreur","note","pe","ps","px","lot"];
+    const plat=L.map(t=>JSON.parse(JSON.stringify(Object.fromEntries(K.map(k=>[k,t[k]])))));
+    const lots=[];for(let i=0;i<plat.length;i+=500)lots.push(plat.slice(i,i+500));
+    const date=new Date().toISOString();
+    await FS.setDoc(FS.doc(dbx,"partages/"+id),{uid:user.uid,nom:profil.nom||user.displayName||"Trader",compte:cpt,date,n:lots.length,total:plat.length,reglages:{capital:reglages.capital,capitalBT:reglages.capitalBT,devise:reglages.devise,risque:reglages.risque,be:reglages.be}});
+    for(const [i,l] of lots.entries())await FS.setDoc(FS.doc(dbx,`partages/${id}/lots/${i}`),{trades:l});
+    partages.push({id,compte:cpt,date,total:plat.length,n:lots.length});
+    await sauverProfil("Lien créé. Copiez-le et envoyez-le.");
+    $("shMsg").textContent="";
+  }catch(e){$("shMsg").textContent="Création impossible ("+(e.code||"erreur")+"). Vérifiez les règles Firebase."}
+  $("shCreer").disabled=false;rendrePartages();
+};
+$("shListe").onclick=async e=>{
+  const cp=e.target.dataset.cp,su=e.target.dataset.supp;
+  if(cp){const l=lienPartage(cp);try{await navigator.clipboard.writeText(l);dire("Lien copié.")}catch(x){dire("Sélectionnez le lien et copiez-le (Ctrl + C).")}}
+  if(su&&FBX&&confirm("Supprimer ce lien ? La personne n'y aura plus accès.")){
+    const p=partages.find(x=>x.id===su);
+    try{const {FS,dbx}=FBX;for(let i=0;i<(p?p.n:0);i++)await FS.deleteDoc(FS.doc(dbx,`partages/${su}/lots/${i}`));await FS.deleteDoc(FS.doc(dbx,"partages/"+su));
+      partages=partages.filter(x=>x.id!==su);await sauverProfil("Lien supprimé.");rendrePartages()}
+    catch(x){dire("Suppression impossible. Réessayez.")}
+  }
+};
+async function afficherPartage(FS,dbx,token){
+  lecture=true;document.body.classList.add("lecture");
+  try{
+    const m=await FS.getDoc(FS.doc(dbx,"partages/"+token));if(!m.exists())throw 0;
+    const p=m.data(),L=[];
+    for(let i=0;i<p.n;i++){const x=await FS.getDoc(FS.doc(dbx,`partages/${token}/lots/${i}`));if(x.exists())L.push(...(x.data().trades||[]))}
+    reglages={...reglages,...p.reglages,v:3};compte=p.compte==="backtest"?"backtest":"reel";$("compte").value=compte;
+    exemple=L.map(t=>({erreur:"",...t}));
+    $("etat").textContent="Journal partagé par "+(p.nom||"un trader")+" · lecture seule · trades jusqu'au "+String(p.date||"").slice(0,10);
+  }catch(e){$("etat").textContent="Ce lien de partage n'existe plus ou n'est pas valide."}
+  aller("tableau");rendre();
 }
 
 /* ---- Démarrage ---- */
