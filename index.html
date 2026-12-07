@@ -119,6 +119,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 </div>
 
 <div class="vue" data-vue="trades" hidden><section><h2>Trades</h2><div class="defile" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="symboles" hidden><section><h2>Symboles</h2><small id="symAide"></small><div class="rang" id="symBoutons" style="flex-wrap:wrap"></div></section><section id="symDetail" hidden></section></div>
 <div class="vue" data-vue="analyses" hidden id="analyses"></div>
 
 <div class="vue" data-vue="stats" hidden>
@@ -175,7 +176,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 <script>
 const $=id=>document.getElementById(id);
 let lecture=false,profil={nom:""},partages=[];
-const MENU_L={"Journal partagé":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses"}};
+const MENU_L={"Journal partagé":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses"}};
 let reglages={capital:6000,capitalProp:10000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
 let compte="reel", local=false;
 const capital=()=>compte==="reel"?reglages.capital:compte==="prop"?reglages.capitalProp:reglages.capitalBT;
@@ -293,6 +294,7 @@ function rendre(){
   $("liste").innerHTML=liste.length?`<table><tr><th>Début</th><th>Fin</th><th>Paire</th><th>Sens</th><th>Stratégie</th><th>UT</th><th>Total</th><th>Résultat</th><th>Entrée</th><th>Prix sortie</th><th>Erreur</th><th>Note</th><th>Capture</th><th></th></tr>`+
     liste.slice().reverse().slice(0,limite).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.paire)}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.pe)}</td><td>${esc(t.px)}</td><td>${esc(t.erreur)}</td><td>${esc(t.note)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button> <button data-sup="${esc(t.id)}">${aSupprimer===t.id?"Confirmer la suppression":"Supprimer"}</button>`}</td></tr>`).join("")+"</table>":"<small>Aucun trade pour le moment.</small>";
   $("bPlus").hidden=liste.length<=limite;
+  rendreSymboles(liste);
   const annees=new Set(liste.map(t=>t.date.slice(0,4)));
   const pos=[...annees].filter(a=>liste.filter(t=>t.date.startsWith(a)).reduce((x,t)=>x+t.profit,0)>0).length;
   const noms=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
@@ -304,6 +306,23 @@ function rendre(){
   rendreStats(liste);
   $("mouvs").innerHTML=mouvements.length?`<table><tr><th>Date</th><th>Montant</th><th></th></tr>`+mouvements.map((m,i)=>`<tr><td>${esc(m.date)}</td><td class="${cl(m.montant)}">${esc(argent(m.montant))}</td><td><button data-m="${i}">Supprimer</button></td></tr>`).join("")+"</table>":"<small>Aucun mouvement enregistré.</small>";
 }
+
+/* ---- Symboles ---- */
+let symSel="";
+function rendreSymboles(liste){
+  const m=new Map();for(const t of liste){const k=t.paire||"?";if(!m.has(k))m.set(k,[]);m.get(k).push(t)}
+  if(!m.has(symSel))symSel="";
+  const noms=[...m.keys()].sort((a,b)=>m.get(b).length-m.get(a).length||a.localeCompare(b));
+  $("symAide").textContent=noms.length?"Cliquez sur un symbole pour voir uniquement ses trades. Cliquez encore dessus pour revenir à la liste.":"Aucun trade enregistré dans ce compte. Les symboles apparaissent ici automatiquement.";
+  $("symBoutons").innerHTML=noms.map(k=>{const l=m.get(k);return `<button data-sym="${esc(k)}" aria-pressed="${k===symSel}">${esc(k)} · ${l.length} <span class="${k===symSel?"":cl(somme(l))}">${fmt(somme(l))}</span></button>`}).join("");
+  const d=$("symDetail");d.hidden=!symSel;if(!symSel)return;
+  const l=m.get(symSel),q=stats(l);
+  d.innerHTML=`<h2>${esc(symSel)}</h2><div class="kpis"><div class="kpi"><small>Trades</small><b>${q.n}</b></div><div class="kpi"><small>Réussite</small><b>${q.taux===null?"-":nf(q.taux,0)+" %"}</b></div><div class="kpi"><small>Total</small><b class="${cl(q.tot)}">${fmt(q.tot)}</b></div><div class="kpi"><small>Gains / pertes / BE</small><b>${q.g} / ${q.p} / ${q.be}</b></div></div>`+
+    `<div class="defile"><table><tr><th>Début</th><th>Fin</th><th>Sens</th><th>Stratégie</th><th>UT</th><th>Total</th><th>Résultat</th><th>Figure</th><th>Structure</th><th>Erreur</th><th>Capture</th><th></th></tr>`+
+    l.slice().reverse().slice(0,300).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.note)}</td><td>${esc(t.champs&&t.champs["Type de structure"])}</td><td>${esc(t.erreur)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button>`}</td></tr>`).join("")+`</table></div>`+(l.length>300?`<small>Les 300 derniers trades sont affichés.</small>`:"");
+}
+$("symBoutons").onclick=e=>{const b=e.target.closest("button");if(!b)return;symSel=symSel===b.dataset.sym?"":b.dataset.sym;rendre()};
+$("symDetail").onclick=e=>$("liste").onclick(e);
 
 /* ---- Stats champs perso ---- */
 const options=(l,vide,choisi)=>`<option value="">${vide}</option>`+[...new Set([...l,...(choisi?[choisi]:[])])].map(x=>`<option${x===choisi?" selected":""}>${esc(x)}</option>`).join("");
@@ -330,7 +349,7 @@ function champsForm(t){
 }
 
 /* ---- Onglets et commandes ---- */
-const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses",plan:"Plan de trading"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
+const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses",plan:"Plan de trading"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
 function aller(v){
   $("visio").hidden=true;
   $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
