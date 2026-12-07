@@ -40,6 +40,7 @@ table.mini td{padding:4px 2px;border:0}
 .champs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
 @media (max-width:760px){.corps,.grille{grid-template-columns:minmax(0,1fr)}#nav{position:static;flex-direction:row;flex-wrap:wrap}#nav strong{width:100%}}
 body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.lecture #compte{display:none!important}
+.suf{position:relative;display:block}.suf input{padding-right:34px}.suf i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--doux);pointer-events:none}
 </style>
 <main>
 <div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
@@ -60,7 +61,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 <header class="rang entre">
   <div><h1>Diapolo <span>FX</span></h1><small id="etat">Chargement du journal…</small></div>
   <div class="rang">
-    <select id="compte" aria-label="Compte" style="width:auto"><option value="reel">Compte réel</option><option value="backtest">Backtest</option></select>
+    <select id="compte" aria-label="Compte" style="width:auto"><option value="reel">Compte réel</option><option value="prop">Compte prop firm</option><option value="backtest">Backtest</option></select>
     <button id="uR" aria-pressed="true">R</button><button id="uP" aria-pressed="false">%</button>
     <button id="bMode">Mode clair</button>
     <button id="bCompte" hidden></button>
@@ -76,19 +77,21 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 <section id="ajout" hidden><h2 id="titreForm">Nouveau trade</h2>
 <form id="fTrade">
   <label>Date de début (entrée)<input id="tDebut" type="datetime-local"></label>
-  <label>Date de fin (sortie)<input id="tDate" type="datetime-local" required></label>
+  <label>Date de fin (sortie)<input id="tDate" type="datetime-local"></label>
   <label>Paire<input id="tPaire" list="paires" placeholder="Rechercher : EUR, XAU…" autocomplete="off" required><datalist id="paires"></datalist></label>
   <label>Sens<select id="tSens"><option value="achat">Achat</option><option value="vente">Vente</option></select></label>
   <label>Stratégie<select id="tStrat"></select></label>
   <label>Unité de temps<select id="tUt"><option value="">Non précisée</option><option>30 min</option><option>45 min</option><option>1h</option><option>4h</option></select></label>
   <label>Prix d'entrée<input id="tPe" type="number" step="any"></label>
-  <label>Stop initial<input id="tPs" type="number" step="any"></label>
   <label>Prix de sortie<input id="tPx" type="number" step="any"></label>
-  <label>Lot<input id="tLot" type="number" step="any" min="0"></label>
-  <label>Résultat net (argent)<input id="tProfit" type="number" step="any" required></label>
-  <label>Risque initial, si différent<input id="tRisque" type="number" step="any" min="0"></label>
+  <div style="grid-column:1/-1"><label>Risque (% du capital)<span class="suf"><input id="tRP" type="number" step="any" min="0.01" max="100" value="1" required><i>%</i></span></label>
+    <div class="rang" id="chipsRisque" style="margin-top:4px"><button type="button" data-rp="0.25">0,25 %</button><button type="button" data-rp="0.5">0,5 %</button><button type="button" data-rp="0.8">0,8 %</button><button type="button" data-rp="1">1 %</button></div></div>
+  <div style="grid-column:1/-1"><strong>Résultat</strong>
+    <div class="rang" id="choixRes" style="margin-top:4px"><button type="button" data-res="gain" aria-pressed="true">Gain</button><button type="button" data-res="perte" aria-pressed="false">Perte</button><button type="button" data-res="be" aria-pressed="false">Sorti à BE</button></div></div>
+  <label id="lRR"><span id="tRRnom">RR obtenu (ex. 1,3)</span><input id="tRR" type="number" step="any" min="0.01" placeholder="1,3"></label>
   <label>Erreur commise<select id="tErreur"><option value="">Aucune</option><option>Entrée sans clôture</option><option>Entrée trop tôt</option><option>Stop non respecté</option><option>Stop déplacé trop vite</option><option>Risque trop grand</option><option>Hors du plan</option><option>Émotion (peur, revanche)</option></select></label>
   <label>Figure<select id="tNote"><option value="">Aucune</option><option>Double top</option><option>Double bottom</option><option>Épaule-tête-épaule</option><option>Épaule-tête-épaule inversée</option><option>Consolidation</option></select></label>
+  <label>Type de structure<select id="tStruct"><option value="">Non précisé</option><option value="Détachée">Structure détachée</option><option value="Two in one">Two in one (2 structures dans une seule)</option></select></label>
   <div class="champs" id="tChamps"></div>
   <div class="captures">
     <div class="case" data-case="0" tabindex="0"><label>1. Prise de position<input id="tImage0" type="file" accept="image/*"></label><img id="apImg0" alt="1. Prise de position" hidden><button type="button" id="bRetirer0" hidden>Retirer</button></div>
@@ -154,12 +157,13 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 <div class="rang"><button id="prMdp">Changer mon mot de passe (par e-mail)</button><button id="prSortie">Se déconnecter</button></div></section></div>
 <div class="vue" data-vue="partage" hidden><section><h2>Partager mes trades</h2>
 <p>Créez un lien en lecture seule. La personne voit les trades enregistrés <strong>jusqu'à aujourd'hui</strong>, sans les captures d'écran. Les trades ajoutés plus tard n'apparaissent pas : créez un nouveau lien pour les partager. Vous pouvez supprimer un lien à tout moment.</p>
-<label>Compte à partager<select id="shCompte"><option value="reel">Compte réel</option><option value="backtest">Backtest</option></select></label>
+<label>Compte à partager<select id="shCompte"><option value="reel">Compte réel</option><option value="prop">Compte prop firm</option><option value="backtest">Backtest</option></select></label>
 <div><button class="plein" id="shCreer">Créer le lien</button></div>
 <p id="shMsg" role="status"></p><div id="shListe"></div></section></div>
 <div class="vue" data-vue="reglages" hidden><section><h2>Réglages</h2>
 <form id="fReg">
   <label>Capital de départ<input id="rCapital" type="number" step="any" min="0.01" required></label>
+  <label>Capital de départ du compte prop firm (challenge ou financé)<input id="rCapitalProp" type="number" step="any" min="0.01" required></label>
   <label>Capital de départ du backtest<input id="rCapitalBT" type="number" step="any" min="0.01" required></label>
   <label>Devise<select id="rDevise"><option>USD</option><option>EUR</option><option>XOF</option></select></label>
   <label>Risque par trade (= 1 R)<input id="rRisque" type="number" step="any" min="0.01" required></label>
@@ -172,22 +176,23 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 const $=id=>document.getElementById(id);
 let lecture=false,profil={nom:""},partages=[];
 const MENU_L={"Journal partagé":{tableau:"Tableau de bord",trades:"Trades",analyses:"Analyses"}};
-let reglages={capital:6000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
+let reglages={capital:6000,capitalProp:10000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
 let compte="reel", local=false;
-const capital=()=>compte==="reel"?reglages.capital:reglages.capitalBT;
+const capital=()=>compte==="reel"?reglages.capital:compte==="prop"?reglages.capitalProp:reglages.capitalBT;
+const NOMS_COMPTE={reel:"Compte réel",prop:"Compte prop firm",backtest:"Backtest"};
 const ANCIEN="";
 let plan={texte:"",j:1,s:4,m:12,v:2};
 function charger(d){
   if(d.reglages){const r=d.reglages;reglages={...reglages,...r};if(r.v!==3){reglages.devise="USD";reglages.v=3}if(r.capital===10000&&r.risque===100){reglages.capital=6000;reglages.risque=50}}
   if(d.plan){if(d.plan.v===2)plan={...plan,...d.plan};else if(d.plan.texte&&d.plan.texte!==ANCIEN)plan.texte+="\n\nMON ANCIEN TEXTE\n"+d.plan.texte}
   if(d.profil)profil=d.profil;if(Array.isArray(d.partages))partages=d.partages;
-  if(d.perso)perso=d.perso;if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
+  if(d.perso){perso=d.perso;if(perso.v!==3&&Array.isArray(perso.champs)){const ch=perso.champs.filter(c=>!/^Biais (Weekly|Daily)$/.test(c.nom));if(!ch.some(c=>c.nom==="Type de structure"))ch.push({nom:"Type de structure",valeurs:["Détachée","Two in one"]});perso={...perso,v:3,champs:ch}}}if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
 }
 let mouvements=[];
 let perso={strategies:["Double structure","Indices synthétiques"],champs:[
-  ["Respect de la stratégie","Oui, Non"],["Tendance de fond","Haussière, Baissière, Range"],["Biais Weekly","Achat, Vente, Neutre"],["Biais Daily","Achat, Vente, Neutre"],
+  ["Respect de la stratégie","Oui, Non"],["Tendance de fond","Haussière, Baissière, Range"],["Type de structure","Détachée, Two in one"],
   ["Figure","Double top, Double bottom, Épaule-tête-épaule, ETE inversée, Consolidation"],["Prix / EMA 100","Au-dessus, En dessous"],["Confirmation de Dow","Oui, Non"],
-  ["Pull-back","Oui, Non"],["RR minimum 2,5","Oui, Non"],["Type de clôture","Stop suiveur, Stop initial, Break-even, Manuelle"]].map(([nom,v])=>({nom,valeurs:v.split(", ")}))};
+  ["Pull-back","Oui, Non"],["RR minimum 2,5","Oui, Non"],["Type de clôture","Stop suiveur, Stop initial, Break-even, Manuelle"]].map(([nom,v])=>({nom,valeurs:v.split(", ")})),v:3};
 let trades=new Map(), exemple=null, refMois=null, refJournal=null, downloads=null, limite=50, edition=null, aSupprimer=null;
 let barresTrade=false, unite="R", periode="Tout", annee=new Date().getFullYear(), moisCal=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -285,8 +290,8 @@ function rendre(){
       h+=`<div class="${d.getMonth()!==moisCal.getMonth()?"hors":""}">${d.getDate()}${l.length?`<b class="${cl(somme(l))}">${fmt(somme(l))}</b>${l.length} tr.`:""}</div>`;d.setDate(d.getDate()+1)}
     h+=`<div>${semaine.length?`<b class="${cl(somme(semaine))}">${fmt(somme(semaine))}</b>`:"-"}</div>`}
   $("cal").innerHTML=h;
-  $("liste").innerHTML=liste.length?`<table><tr><th>Début</th><th>Fin</th><th>Paire</th><th>Sens</th><th>Stratégie</th><th>UT</th><th>Total</th><th>Résultat</th><th>Entrée</th><th>Stop</th><th>Prix sortie</th><th>Lot</th><th>Erreur</th><th>Note</th><th>Capture</th><th></th></tr>`+
-    liste.slice().reverse().slice(0,limite).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.paire)}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.pe)}</td><td>${esc(t.ps)}</td><td>${esc(t.px)}</td><td>${esc(t.lot)}</td><td>${esc(t.erreur)}</td><td>${esc(t.note)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button> <button data-sup="${esc(t.id)}">${aSupprimer===t.id?"Confirmer la suppression":"Supprimer"}</button>`}</td></tr>`).join("")+"</table>":"<small>Aucun trade pour le moment.</small>";
+  $("liste").innerHTML=liste.length?`<table><tr><th>Début</th><th>Fin</th><th>Paire</th><th>Sens</th><th>Stratégie</th><th>UT</th><th>Total</th><th>Résultat</th><th>Entrée</th><th>Prix sortie</th><th>Erreur</th><th>Note</th><th>Capture</th><th></th></tr>`+
+    liste.slice().reverse().slice(0,limite).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.paire)}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.pe)}</td><td>${esc(t.px)}</td><td>${esc(t.erreur)}</td><td>${esc(t.note)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button> <button data-sup="${esc(t.id)}">${aSupprimer===t.id?"Confirmer la suppression":"Supprimer"}</button>`}</td></tr>`).join("")+"</table>":"<small>Aucun trade pour le moment.</small>";
   $("bPlus").hidden=liste.length<=limite;
   const annees=new Set(liste.map(t=>t.date.slice(0,4)));
   const pos=[...annees].filter(a=>liste.filter(t=>t.date.startsWith(a)).reduce((x,t)=>x+t.profit,0)>0).length;
@@ -317,11 +322,11 @@ function rendreStats(liste){
 $("fStrat").onchange=$("fSens").onchange=()=>rendre();
 $("fPerso").onsubmit=e=>{e.preventDefault();
   const lignes=x=>$(x).value.split("\n").map(v=>v.trim()).filter(Boolean);
-  perso={strategies:lignes("xStrats"),champs:lignes("xChamps").map(l=>{const i=l.indexOf(":");return {nom:(i<0?l:l.slice(0,i)).trim(),valeurs:(i<0?"Oui, Non":l.slice(i+1)).split(",").map(v=>v.trim()).filter(Boolean)}})};
+  perso={strategies:lignes("xStrats"),champs:lignes("xChamps").map(l=>{const i=l.indexOf(":");return {nom:(i<0?l:l.slice(0,i)).trim(),valeurs:(i<0?"Oui, Non":l.slice(i+1)).split(",").map(v=>v.trim()).filter(Boolean)}}),v:3};
   rendre();sauverProfil("Champs enregistrés.")};
 function champsForm(t){
   $("tStrat").innerHTML=options(perso.strategies,"Non précisée",t&&t.strategie);
-  $("tChamps").innerHTML=perso.champs.map((c,i)=>`<label>${esc(c.nom)}<select id="tChamp${i}" data-nom="${esc(c.nom)}">${options(c.valeurs,"Non renseigné",t&&t.champs&&t.champs[c.nom])}</select></label>`).join("");
+  $("tChamps").innerHTML=perso.champs.map((c,i)=>(c.nom==="Figure"||c.nom==="Type de structure")?"":`<label>${esc(c.nom)}<select id="tChamp${i}" data-nom="${esc(c.nom)}">${options(c.valeurs,"Non renseigné",t&&t.champs&&t.champs[c.nom])}</select></label>`).join("");
 }
 
 /* ---- Onglets et commandes ---- */
@@ -331,7 +336,7 @@ function aller(v){
   $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
   if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
   for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
-  if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
+  if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalProp").value=reglages.capitalProp;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
   if(v==="profil")remplirProfil();if(v==="partage")rendrePartages();
   if(v==="plan"){$("pTexte").value=plan.texte;$("pJ").value=plan.j;$("pS").value=plan.s;$("pM").value=plan.m}
 }
@@ -363,7 +368,7 @@ async function sauverProfil(ok){
   if(!refJournal){dire("Changement appliqué mais non conservé : l'enregistrement est indisponible ici.");return}
   try{await refJournal.set({reglages,plan,mouvements,perso,profil,partages});dire(ok)}catch(e){dire("Enregistrement impossible. Réessayez.")}
 }
-$("fReg").onsubmit=e=>{e.preventDefault();reglages={v:3,capital:+$("rCapital").value,capitalBT:+$("rCapitalBT").value,devise:$("rDevise").value,risque:+$("rRisque").value,be:+$("rBE").value};rendre();sauverProfil("Réglages enregistrés.")};
+$("fReg").onsubmit=e=>{e.preventDefault();reglages={v:3,capital:+$("rCapital").value,capitalProp:+$("rCapitalProp").value,capitalBT:+$("rCapitalBT").value,devise:$("rDevise").value,risque:+$("rRisque").value,be:+$("rBE").value};rendre();sauverProfil("Réglages enregistrés.")};
 $("fPlan").onsubmit=e=>{e.preventDefault();plan={v:2,texte:$("pTexte").value,j:+$("pJ").value||1,s:+$("pS").value||4,m:+$("pM").value||12};rendre();sauverProfil("Plan enregistré.")};
 $("fMouv").onsubmit=e=>{e.preventDefault();mouvements.push({date:$("mDate").value,montant:+$("mType").value*+$("mMontant").value});$("fMouv").reset();rendre();sauverProfil("Mouvement enregistré.")};
 $("mouvs").onclick=e=>{if(e.target.dataset.m!==undefined){mouvements.splice(+e.target.dataset.m,1);rendre();sauverProfil("Mouvement supprimé.")}};
@@ -430,7 +435,7 @@ function lireCSV(texte){
     const c=couper(l),d=dateISO(c[iD]||""),pr=nombre(c[iR]);if(!d||!isFinite(pr)||!c[iP])continue;
     const base=`csv-${d}-${c[iP]}-${pr}`;vus[base]=(vus[base]||0)+1;
     const t=trade(iI>=0&&c[iI]?c[iI]:base+"-"+vus[base],d,c[iP],/sell|vente/i.test(c[iS]||"")?"vente":"achat",pr);
-    t.ut=c[iU]||"";t.note=c[iN]||"";t.erreur=c[iE]||"";t.risque=iK>=0?nombre(c[iK])||0:0;t.debut=dateISO(c[col("debut")]||"")||"";for(const[k,n]of[["pe","prix_entree"],["ps","stop"],["px","prix_sortie"],["lot","lot"]])t[k]=c[col(n)]||"";t.strategie=c[col("strategie")]||"";try{const o=JSON.parse(c[col("champs")]||"{}");t.champs=Object.fromEntries(Object.entries(o).filter(([k,v])=>typeof v==="string"))}catch(x){}if(/^(reel|backtest)$/.test(c[iC]||""))t.compte=c[iC];if(t.compte==="backtest"&&!(iI>=0&&c[iI]))t.id="bt-"+t.id;res.push(t);
+    t.ut=c[iU]||"";t.note=c[iN]||"";t.erreur=c[iE]||"";t.risque=iK>=0?nombre(c[iK])||0:0;t.debut=dateISO(c[col("debut")]||"")||"";for(const[k,n]of[["pe","prix_entree"],["ps","stop"],["px","prix_sortie"],["lot","lot"]])t[k]=c[col(n)]||"";t.strategie=c[col("strategie")]||"";try{const o=JSON.parse(c[col("champs")]||"{}");t.champs=Object.fromEntries(Object.entries(o).filter(([k,v])=>typeof v==="string"))}catch(x){}if(/^(reel|prop|backtest)$/.test(c[iC]||""))t.compte=c[iC];if(t.compte==="backtest"&&!(iI>=0&&c[iI]))t.id="bt-"+t.id;res.push(t);
   }
   return res;
 }
@@ -450,22 +455,39 @@ $("fichier").onchange=async e=>{
 /* ---- Trades ---- */
 function ouvrir(t){
   edition=t?t.id:null;$("fTrade").reset();$("titreForm").textContent=t?"Modifier le trade":"Nouveau trade";
-  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;$("tUt").value=t.ut;$("tProfit").value=t.profit;$("tRisque").value=t.risque||"";$("tErreur").value=t.erreur||"";{const n=t.note||"",z=$("tNote");if(n&&![...z.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=o.textContent=n;z.append(o)}z.value=n}}
+  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;$("tUt").value=t.ut;$("tErreur").value=t.erreur||"";{const n=t.note||"",z=$("tNote");if(n&&![...z.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=o.textContent=n;z.append(o)}z.value=n}}
   champsForm(t);changees=[false,false,false];caseActive=null;for(const i of [0,1,2])montrer(i,null);
-  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPs").value=t.ps||"";$("tPx").value=t.px||"";$("tLot").value=t.lot||"";
+  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPx").value=t.px||"";$("tStruct").value=(t.champs&&t.champs["Type de structure"])||"";
     presentes(t).forEach((a,i)=>{if(a)lireImage(t.id+SUFF[i]).then(u=>{if(edition===t.id&&!changees[i])montrer(i,u)}).catch(()=>dire("Une capture n'a pas pu être chargée."))})}
+  {const u=new Date(),p=n=>String(n).padStart(2,"0");if(!t)$("tDate").value=`${u.getFullYear()}-${p(u.getMonth()+1)}-${p(u.getDate())}T${p(u.getHours())}:${p(u.getMinutes())}`}
+  if(t){const r=R(t),be=t.res?t.res==="be":Math.abs(r)<reglages.be;resultat(t.res||(be?"be":r>0?"gain":"perte"));
+    $("tRR").value=be?"":Math.round(Math.abs(t.rr!==undefined?t.rr:r)*100)/100;
+    $("tRP").value=t.rpct||Math.round((t.risque>0?t.risque:reglages.risque)/capital()*10000)/100}
+  else{$("tRP").value=1;resultat("gain");$("tRR").value=""}
   $("ajout").hidden=false;$("ajout").scrollIntoView({block:"nearest"});$("tDate").focus();
 }
+let resSel="gain";
+function resultat(r){resSel=r;for(const b of $("choixRes").children)b.setAttribute("aria-pressed",b.dataset.res===r);
+  $("lRR").hidden=r==="be";$("tRR").required=r!=="be";$("tRRnom").textContent=r==="perte"?"Perte en R (1 = stop complet)":"RR obtenu (ex. 1,3)";
+  if(r==="perte"&&!$("tRR").value)$("tRR").value=1}
+$("choixRes").onclick=e=>{const b=e.target.closest("button");if(b)resultat(b.dataset.res)};
+$("chipsRisque").onclick=e=>{const b=e.target.closest("button");if(b)$("tRP").value=b.dataset.rp};
 $("bAjout").onclick=()=>ouvrir(null);$("bAnnuler").onclick=()=>{$("ajout").hidden=true};
 $("fTrade").onsubmit=async e=>{
   e.preventDefault();exemple=null;
   const ancien=edition&&trades.get(edition);
-  const t=trade(edition||"m-"+Date.now().toString(36),$("tDate").value.slice(0,16),$("tPaire").value.trim(),$("tSens").value,+$("tProfit").value);
-  if(ancien)t.compte=ancien.compte||"reel";t.debut=$("tDebut").value.slice(0,16);t.pe=$("tPe").value;t.ps=$("tPs").value;t.px=$("tPx").value;t.lot=$("tLot").value;
+  const pct=+$("tRP").value,rr=resSel==="be"?0:+$("tRR").value;
+  if(!(pct>0)){dire("Indiquez le risque en % (ex. 1).");return}
+  if(resSel!=="be"&&!(rr>0)){dire("Indiquez le RR (ex. 1,3).");return}
+  const argentRisque=pct/100*capital(),Rv=resSel==="gain"?rr:resSel==="perte"?-rr:0;
+  const u=new Date(),p2=n=>String(n).padStart(2,"0"),maintenant=`${u.getFullYear()}-${p2(u.getMonth()+1)}-${p2(u.getDate())}T${p2(u.getHours())}:${p2(u.getMinutes())}`;
+  const t=trade(edition||"m-"+Date.now().toString(36),($("tDate").value||maintenant).slice(0,16),$("tPaire").value.trim(),$("tSens").value,Rv*argentRisque);
+  t.risque=argentRisque;t.rpct=pct;t.rr=Rv;t.res=resSel;
+  if(ancien)t.compte=ancien.compte||"reel";t.debut=$("tDebut").value.slice(0,16);t.pe=$("tPe").value;t.px=$("tPx").value;t.ps=ancien?ancien.ps||"":"";t.lot=ancien?ancien.lot||"":"";
   if(t.debut&&t.debut>t.date){dire("La date de début doit être avant la date de fin.");return}
   const avant=presentes(ancien);t.imgs=[0,1,2].map(i=>changees[i]?!!images[i]:avant[i]);
   t.strategie=$("tStrat").value;t.champs={...(ancien&&ancien.champs)};for(const x of $("tChamps").querySelectorAll("select")){if(x.value)t.champs[x.dataset.nom]=x.value;else delete t.champs[x.dataset.nom]}
-  t.ut=$("tUt").value;t.erreur=$("tErreur").value;t.note=$("tNote").value.slice(0,80);t.risque=+$("tRisque").value||0;
+  t.ut=$("tUt").value;t.erreur=$("tErreur").value;t.note=$("tNote").value.slice(0,80);if(t.note)t.champs.Figure=t.note;else delete t.champs.Figure;if($("tStruct").value)t.champs["Type de structure"]=$("tStruct").value;else delete t.champs["Type de structure"];
   const mois=new Set([t.date.slice(0,7)]);if(ancien)mois.add(ancien.date.slice(0,7));
   const nouvelles=[...images],modif=[...changees];
   trades.set(t.id,t);$("ajout").hidden=true;dire("");rendre();
@@ -619,7 +641,7 @@ function jeton(){return Array.from(crypto.getRandomValues(new Uint8Array(24)),b=
 function rendrePartages(){
   const ok=!!FBX;$("shCreer").disabled=!ok;
   $("shMsg").textContent=ok?"":"Le partage est disponible quand vous êtes connecté avec un compte.";
-  $("shListe").innerHTML=partages.slice().reverse().map(p=>`<div class="note" style="margin-top:8px"><div>${esc(p.compte==="backtest"?"Backtest":"Compte réel")} · ${esc(p.total)} trades · créé le ${esc((p.date||"").slice(0,10))}</div><input readonly value="${esc(lienPartage(p.id))}" onfocus="this.select()" aria-label="Lien de partage"><div class="rang"><button data-cp="${esc(p.id)}">Copier le lien</button><button data-supp="${esc(p.id)}">Supprimer ce lien</button></div></div>`).join("");
+  $("shListe").innerHTML=partages.slice().reverse().map(p=>`<div class="note" style="margin-top:8px"><div>${esc(NOMS_COMPTE[p.compte]||"Compte réel")} · ${esc(p.total)} trades · créé le ${esc((p.date||"").slice(0,10))}</div><input readonly value="${esc(lienPartage(p.id))}" onfocus="this.select()" aria-label="Lien de partage"><div class="rang"><button data-cp="${esc(p.id)}">Copier le lien</button><button data-supp="${esc(p.id)}">Supprimer ce lien</button></div></div>`).join("");
 }
 $("shCreer").onclick=async()=>{
   if(!FBX)return;
@@ -632,7 +654,7 @@ $("shCreer").onclick=async()=>{
     const plat=L.map(t=>JSON.parse(JSON.stringify(Object.fromEntries(K.map(k=>[k,t[k]])))));
     const lots=[];for(let i=0;i<plat.length;i+=500)lots.push(plat.slice(i,i+500));
     const date=new Date().toISOString();
-    await FS.setDoc(FS.doc(dbx,"partages/"+id),{uid:user.uid,nom:profil.nom||user.displayName||"Trader",compte:cpt,date,n:lots.length,total:plat.length,reglages:{capital:reglages.capital,capitalBT:reglages.capitalBT,devise:reglages.devise,risque:reglages.risque,be:reglages.be}});
+    await FS.setDoc(FS.doc(dbx,"partages/"+id),{uid:user.uid,nom:profil.nom||user.displayName||"Trader",compte:cpt,date,n:lots.length,total:plat.length,reglages:{capital:reglages.capital,capitalProp:reglages.capitalProp,capitalBT:reglages.capitalBT,devise:reglages.devise,risque:reglages.risque,be:reglages.be}});
     for(const [i,l] of lots.entries())await FS.setDoc(FS.doc(dbx,`partages/${id}/lots/${i}`),{trades:l});
     partages.push({id,compte:cpt,date,total:plat.length,n:lots.length});
     await sauverProfil("Lien créé. Copiez-le et envoyez-le.");
@@ -656,7 +678,7 @@ async function afficherPartage(FS,dbx,token){
     const m=await FS.getDoc(FS.doc(dbx,"partages/"+token));if(!m.exists())throw 0;
     const p=m.data(),L=[];
     for(let i=0;i<p.n;i++){const x=await FS.getDoc(FS.doc(dbx,`partages/${token}/lots/${i}`));if(x.exists())L.push(...(x.data().trades||[]))}
-    reglages={...reglages,...p.reglages,v:3};compte=p.compte==="backtest"?"backtest":"reel";$("compte").value=compte;
+    reglages={...reglages,...p.reglages,v:3};compte=p.compte==="backtest"||p.compte==="prop"?p.compte:"reel";$("compte").value=compte;
     exemple=L.map(t=>({erreur:"",...t}));
     $("etat").textContent="Journal partagé par "+(p.nom||"un trader")+" · lecture seule · trades jusqu'au "+String(p.date||"").slice(0,10);
   }catch(e){$("etat").textContent="Ce lien de partage n'existe plus ou n'est pas valide."}
