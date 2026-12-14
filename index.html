@@ -534,7 +534,7 @@ $("bExport").onclick=async()=>{
 };
 
 const DEV=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"];
-$("paires").innerHTML=["XAUUSD","XAGUSD","SPX500","Volatility 10 Index","Volatility 25 Index","Volatility 50 Index","Volatility 75 Index","Volatility 100 Index","Boom 500 Index","Boom 1000 Index","Crash 500 Index","Crash 1000 Index",...DEV.flatMap((a,i)=>DEV.slice(i+1).map(b=>a+b))].map(x=>`<option value="${x}"></option>`).join("");
+$("paires").innerHTML=["XAUUSD","XAGUSD","US100","US30","SPX500","GER40","Volatility 10 Index","Volatility 25 Index","Volatility 50 Index","Volatility 75 Index","Volatility 100 Index","Boom 500 Index","Boom 1000 Index","Crash 500 Index","Crash 1000 Index",...DEV.flatMap((a,i)=>DEV.slice(i+1).map(b=>a+b))].map(x=>`<option value="${x}"></option>`).join("");
 
 /* ---- Sauvegarde complète ---- */
 $("bSauve").onclick=async()=>{
