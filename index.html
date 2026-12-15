@@ -299,7 +299,7 @@ function rendre(){
   const pos=[...annees].filter(a=>liste.filter(t=>t.date.startsWith(a)).reduce((x,t)=>x+t.profit,0)>0).length;
   const noms=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
   $("analyses").innerHTML=liste.length?`<div class="note">Années positives : ${pos} sur ${annees.size}</div>`+
-    tableau("Par année",liste,t=>t.date.slice(0,4))+tableau("Par paire",liste,t=>t.paire)+tableau("Par sens",liste,t=>t.sens)+
+    tableau("Par année",liste,t=>t.date.slice(0,4))+tableau("Par paire",liste,t=>cleSym(t.paire))+tableau("Par sens",liste,t=>t.sens)+
     tableau("Par unité de temps",liste,t=>t.ut||"Non précisée")+tableau("Par jour de sortie",liste,t=>noms[new Date(t.date).getDay()],(a,b)=>(noms.indexOf(a)+6)%7-(noms.indexOf(b)+6)%7)+
     tableau("Par stratégie",liste,t=>t.strategie||"Non précisée"):"<section><small>Ajoutez des trades pour voir les analyses.</small></section>";
   $("erreurs").innerHTML=liste.length?tableau("Erreurs",liste,t=>t.erreur||"Aucune erreur notée"):"<section><small>Choisissez « Erreur commise » dans vos trades pour les suivre ici.</small></section>";
@@ -309,17 +309,25 @@ function rendre(){
 
 /* ---- Symboles ---- */
 let symSel="";
+const ALIAS={GOLD:"XAUUSD",OR:"XAUUSD",XAU:"XAUUSD",SILVER:"XAGUSD",ARGENT:"XAGUSD",XAG:"XAGUSD",NAS100:"US100",USTEC:"US100",NDX:"US100",NDX100:"US100",NASDAQ:"US100",NASDAQ100:"US100",US100CASH:"US100",SP500:"SPX500",SPX:"SPX500",US500:"SPX500",DJ30:"US30",DOW:"US30",DJI:"US30",DAX:"GER40",DE40:"GER40",DAX40:"GER40"};
+const BASES=["XAUUSD","XAGUSD","US100","US30","SPX500","GER40"],MONNAIES="EUR GBP AUD NZD USD CAD CHF JPY".split(" ");
+const cleSym=p=>{const k=String(p||"?").toUpperCase().replace(/[\s\/\-_.]/g,"");if(ALIAS[k])return ALIAS[k];
+  for(const b of BASES)if(k.startsWith(b))return b;
+  if(/^(XAU|XAG)/.test(k))return k.slice(0,3)+"USD";
+  if(/^[A-Z]{6}/.test(k)&&MONNAIES.includes(k.slice(0,3))&&MONNAIES.includes(k.slice(3,6)))return k.slice(0,6);
+  return k};
 function rendreSymboles(liste){
-  const m=new Map();for(const t of liste){const k=t.paire||"?";if(!m.has(k))m.set(k,[]);m.get(k).push(t)}
+  const m=new Map(),brut=new Map();for(const t of liste){const k=cleSym(t.paire);if(!m.has(k))m.set(k,[]);m.get(k).push(t);const b=brut.get(k)||new Map();b.set(t.paire,(b.get(t.paire)||0)+1);brut.set(k,b)}
+  const nom=k=>ALIAS[k]||(BASES.includes(k)||/^[A-Z]{6}$/.test(k)&&MONNAIES.includes(k.slice(0,3))?k:[...brut.get(k)].sort((a,b)=>b[1]-a[1])[0][0])||k;
   if(!m.has(symSel))symSel="";
   const noms=[...m.keys()].sort((a,b)=>m.get(b).length-m.get(a).length||a.localeCompare(b));
   $("symAide").textContent=noms.length?"Cliquez sur un symbole pour voir uniquement ses trades. Cliquez encore dessus pour revenir à la liste.":"Aucun trade enregistré dans ce compte. Les symboles apparaissent ici automatiquement.";
-  $("symBoutons").innerHTML=noms.map(k=>{const l=m.get(k);return `<button data-sym="${esc(k)}" aria-pressed="${k===symSel}">${esc(k)} · ${l.length} <span class="${k===symSel?"":cl(somme(l))}">${fmt(somme(l))}</span></button>`}).join("");
+  $("symBoutons").innerHTML=noms.map(k=>{const l=m.get(k);return `<button data-sym="${esc(k)}" aria-pressed="${k===symSel}">${esc(nom(k))} · ${l.length} <span class="${k===symSel?"":cl(somme(l))}">${fmt(somme(l))}</span></button>`}).join("");
   const d=$("symDetail");d.hidden=!symSel;if(!symSel)return;
   const l=m.get(symSel),q=stats(l);
-  d.innerHTML=`<h2>${esc(symSel)}</h2><div class="kpis"><div class="kpi"><small>Trades</small><b>${q.n}</b></div><div class="kpi"><small>Réussite</small><b>${q.taux===null?"-":nf(q.taux,0)+" %"}</b></div><div class="kpi"><small>Total</small><b class="${cl(q.tot)}">${fmt(q.tot)}</b></div><div class="kpi"><small>Gains / pertes / BE</small><b>${q.g} / ${q.p} / ${q.be}</b></div></div>`+
+  d.innerHTML=`<h2>${esc(nom(symSel))}</h2><div class="kpis"><div class="kpi"><small>Trades</small><b>${q.n}</b></div><div class="kpi"><small>Réussite</small><b>${q.taux===null?"-":nf(q.taux,0)+" %"}</b></div><div class="kpi"><small>Total</small><b class="${cl(q.tot)}">${fmt(q.tot)}</b></div><div class="kpi"><small>Gains / pertes / BE</small><b>${q.g} / ${q.p} / ${q.be}</b></div></div>`+
     `<div class="defile"><table><tr><th>Début</th><th>Fin</th><th>Sens</th><th>Stratégie</th><th>UT</th><th>Total</th><th>Résultat</th><th>Figure</th><th>Structure</th><th>Erreur</th><th>Capture</th><th></th></tr>`+
-    l.slice().reverse().slice(0,300).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.note)}</td><td>${esc(t.champs&&t.champs["Type de structure"])}</td><td>${esc(t.erreur)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button>`}</td></tr>`).join("")+`</table></div>`+(l.length>300?`<small>Les 300 derniers trades sont affichés.</small>`:"");
+    l.slice().reverse().slice(0,5000).map(t=>`<tr><td>${esc((t.debut||"").replace("T"," "))}</td><td>${esc(t.date.replace("T"," "))}</td><td>${esc(t.sens)}</td><td>${esc(t.strategie)}</td><td>${esc(t.ut)}</td><td class="${cl(V(t))}">${fmt(V(t))}</td><td class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td>${esc(t.note)}</td><td>${esc(t.champs&&t.champs["Type de structure"])}</td><td>${esc(t.erreur)}</td><td>${presentes(t).some(Boolean)?`<button data-voir="${esc(t.id)}">Voir (${presentes(t).filter(Boolean).length})</button>`:""}</td><td>${exemple?"":`<button data-mod="${esc(t.id)}">Modifier</button>`}</td></tr>`).join("")+`</table></div>`+(l.length>5000?`<small>Les 5000 derniers trades sont affichés.</small>`:"");
 }
 $("symBoutons").onclick=e=>{const b=e.target.closest("button");if(!b)return;symSel=symSel===b.dataset.sym?"":b.dataset.sym;rendre()};
 $("symDetail").onclick=e=>$("liste").onclick(e);
