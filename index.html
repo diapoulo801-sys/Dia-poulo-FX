@@ -81,7 +81,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   <label>Paire<input id="tPaire" list="paires" placeholder="Rechercher : EUR, XAU…" autocomplete="off" required><datalist id="paires"></datalist></label>
   <label>Sens<select id="tSens"><option value="achat">Achat</option><option value="vente">Vente</option></select></label>
   <label>Stratégie<select id="tStrat"></select></label>
-  <label>Unité de temps<select id="tUt"><option value="">Non précisée</option><option>30 min</option><option>45 min</option><option>1h</option><option>4h</option></select></label>
+  <label>Unité de temps<select id="tUt"><option value="">Non précisée</option><option>15 min</option><option>30 min</option><option>45 min</option><option>1h</option><option>2h</option><option>4h</option></select></label>
   <label>Prix d'entrée<input id="tPe" type="number" step="any"></label>
   <label>Prix de sortie<input id="tPx" type="number" step="any"></label>
   <div style="grid-column:1/-1"><label>Risque (% du capital)<span class="suf"><input id="tRP" type="number" step="any" min="0.01" max="100" value="1" required><i>%</i></span></label>
@@ -91,7 +91,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   <label id="lRR"><span id="tRRnom">RR obtenu (ex. 1,3)</span><input id="tRR" type="number" step="any" min="0.01" placeholder="1,3"></label>
   <label>Erreur commise<select id="tErreur"><option value="">Aucune</option><option>Entrée sans clôture</option><option>Entrée trop tôt</option><option>Stop non respecté</option><option>Stop déplacé trop vite</option><option>Risque trop grand</option><option>Hors du plan</option><option>Émotion (peur, revanche)</option></select></label>
   <label>Figure<select id="tNote"><option value="">Aucune</option><option>Double top</option><option>Double bottom</option><option>Épaule-tête-épaule</option><option>Épaule-tête-épaule inversée</option><option>Consolidation</option></select></label>
-  <label>Type de structure<select id="tStruct"><option value="">Non précisé</option><option value="Détachée">Structure détachée</option><option value="Two in one">Two in one (2 structures dans une seule)</option></select></label>
+  <label>Type de structure<select id="tStruct"><option value="">Non précisé</option><option value="Détachée 1">Structure détachée 1</option><option value="Détachée 2">Structure détachée 2</option><option value="Two in one">Two in one (2 structures dans une seule)</option></select></label>
   <div class="champs" id="tChamps"></div>
   <div class="captures">
     <div class="case" data-case="0" tabindex="0"><label>1. Prise de position<input id="tImage0" type="file" accept="image/*"></label><img id="apImg0" alt="1. Prise de position" hidden><button type="button" id="bRetirer0" hidden>Retirer</button></div>
@@ -187,11 +187,11 @@ function charger(d){
   if(d.reglages){const r=d.reglages;reglages={...reglages,...r};if(r.v!==3){reglages.devise="USD";reglages.v=3}if(r.capital===10000&&r.risque===100){reglages.capital=6000;reglages.risque=50}}
   if(d.plan){if(d.plan.v===2)plan={...plan,...d.plan};else if(d.plan.texte&&d.plan.texte!==ANCIEN)plan.texte+="\n\nMON ANCIEN TEXTE\n"+d.plan.texte}
   if(d.profil)profil=d.profil;if(Array.isArray(d.partages))partages=d.partages;
-  if(d.perso){perso=d.perso;if(perso.v!==3&&Array.isArray(perso.champs)){const ch=perso.champs.filter(c=>!/^Biais (Weekly|Daily)$/.test(c.nom));if(!ch.some(c=>c.nom==="Type de structure"))ch.push({nom:"Type de structure",valeurs:["Détachée","Two in one"]});perso={...perso,v:3,champs:ch}}}if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
+  if(d.perso){perso=d.perso;if(perso.v!==3&&Array.isArray(perso.champs)){const ch=perso.champs.filter(c=>!/^Biais (Weekly|Daily)$/.test(c.nom));if(!ch.some(c=>c.nom==="Type de structure"))ch.push({nom:"Type de structure",valeurs:["Détachée 1","Détachée 2","Two in one"]});perso={...perso,v:3,champs:ch}}}if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
 }
 let mouvements=[];
 let perso={strategies:["Double structure","Indices synthétiques"],champs:[
-  ["Respect de la stratégie","Oui, Non"],["Tendance de fond","Haussière, Baissière, Range"],["Type de structure","Détachée, Two in one"],
+  ["Respect de la stratégie","Oui, Non"],["Tendance de fond","Haussière, Baissière, Range"],["Type de structure","Détachée 1, Détachée 2, Two in one"],
   ["Figure","Double top, Double bottom, Épaule-tête-épaule, ETE inversée, Consolidation"],["Prix / EMA 100","Au-dessus, En dessous"],["Confirmation de Dow","Oui, Non"],
   ["Pull-back","Oui, Non"],["RR minimum 2,5","Oui, Non"],["Type de clôture","Stop suiveur, Stop initial, Break-even, Manuelle"]].map(([nom,v])=>({nom,valeurs:v.split(", ")})),v:3};
 let trades=new Map(), exemple=null, refMois=null, refJournal=null, downloads=null, limite=50, edition=null, aSupprimer=null;
@@ -474,9 +474,9 @@ $("fichier").onchange=async e=>{
 /* ---- Trades ---- */
 function ouvrir(t){
   edition=t?t.id:null;$("fTrade").reset();$("titreForm").textContent=t?"Modifier le trade":"Nouveau trade";
-  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;$("tUt").value=t.ut;$("tErreur").value=t.erreur||"";{const n=t.note||"",z=$("tNote");if(n&&![...z.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=o.textContent=n;z.append(o)}z.value=n}}
+  if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;garder($("tUt"),t.ut||"");$("tErreur").value=t.erreur||"";{const n=t.note||"",z=$("tNote");if(n&&![...z.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=o.textContent=n;z.append(o)}z.value=n}}
   champsForm(t);changees=[false,false,false];caseActive=null;for(const i of [0,1,2])montrer(i,null);
-  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPx").value=t.px||"";$("tStruct").value=(t.champs&&t.champs["Type de structure"])||"";
+  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPx").value=t.px||"";garder($("tStruct"),(t.champs&&t.champs["Type de structure"])||"");
     presentes(t).forEach((a,i)=>{if(a)lireImage(t.id+SUFF[i]).then(u=>{if(edition===t.id&&!changees[i])montrer(i,u)}).catch(()=>dire("Une capture n'a pas pu être chargée."))})}
   {const u=new Date(),p=n=>String(n).padStart(2,"0");if(!t)$("tDate").value=`${u.getFullYear()}-${p(u.getMonth()+1)}-${p(u.getDate())}T${p(u.getHours())}:${p(u.getMinutes())}`}
   if(t){const r=R(t),be=t.res?t.res==="be":Math.abs(r)<reglages.be;resultat(t.res||(be?"be":r>0?"gain":"perte"));
@@ -485,6 +485,7 @@ function ouvrir(t){
   else{$("tRP").value=1;resultat("gain");$("tRR").value=""}
   $("ajout").hidden=false;$("ajout").scrollIntoView({block:"nearest"});$("tDate").focus();
 }
+function garder(z,v){if(v&&![...z.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=o.textContent=v;z.append(o)}z.value=v}
 let resSel="gain";
 function resultat(r){resSel=r;for(const b of $("choixRes").children)b.setAttribute("aria-pressed",b.dataset.res===r);
   $("lRR").hidden=r==="be";$("tRR").required=r!=="be";$("tRRnom").textContent=r==="perte"?"Perte en R (1 = stop complet)":"RR obtenu (ex. 1,3)";
