@@ -119,6 +119,27 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 </div>
 
 <div class="vue" data-vue="trades" hidden><section><h2>Trades</h2><div class="defile" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="calcul" hidden><section><h2>Calculateur de lot</h2>
+<p style="color:var(--doux)">Compte en dollars (USD). Indiquez le prix du stop loss : le lot est calculé pour risquer le pourcentage choisi.</p>
+<form id="fCalc" onsubmit="return false" style="display:grid;gap:10px">
+  <label>Paire<input id="cPaire" list="paires" placeholder="Rechercher : EUR, XAU…" autocomplete="off"></label>
+  <label>Taille du compte (USD)<input id="cCompte" type="number" step="any" min="0"></label>
+  <label>Prix d'entrée<input id="cEntree" type="number" step="any" min="0"></label>
+  <label>Prix du stop loss<input id="cStop" type="number" step="any" min="0"></label>
+  <div><label>Risque (% du compte)<span class="suf"><input id="cRisque" type="number" step="any" min="0.01" max="100" value="1"><i>%</i></span></label>
+    <div class="rang" id="cChips" style="margin-top:4px"><button type="button" data-rp="0.25">0,25 %</button><button type="button" data-rp="0.5">0,5 %</button><button type="button" data-rp="0.8">0,8 %</button><button type="button" data-rp="1">1 %</button></div></div>
+  <label>Valeur du contrat (modifiable)<input id="cContrat" type="number" step="any" min="0"></label>
+  <label id="cLTaux" hidden><span id="cNomTaux"></span><input id="cTaux" type="number" step="any" min="0"></label>
+</form>
+<div id="cRes" class="kpis" style="margin-top:12px"></div><p id="cNote" style="color:var(--doux)"></p></section></div>
+<div class="vue" data-vue="opportunites" hidden><section><h2>Opportunités</h2>
+<p style="color:var(--doux)">Les paires classées par probabilité : on associe les devises les plus fortes aux plus faibles. Plus il y a d'étoiles, plus l'écart est net.</p>
+<div class="rang"><button id="oMaj">Actualiser</button><button id="oNotif">Activer les notifications</button></div>
+<p id="oEtat" style="color:var(--doux)"></p></section>
+<section><h2>Force des devises</h2><div id="oDevises"></div></section>
+<div id="oListe"></div>
+<section><h2>Annonces importantes de la semaine</h2><div id="oCal"></div></section>
+<section><small style="color:var(--doux)">Méthode : la force de chaque devise est calculée à partir de l'évolution des taux de change (BCE, mis à jour chaque jour ouvré) sur 5 et 20 séances. Ce n'est pas une analyse des actualités : c'est un contexte, qui ne remplace ni ta stratégie ni tes règles d'entrée.</small></section></div>
 <div class="vue" data-vue="symboles" hidden><section><h2>Symboles</h2><small id="symAide"></small><div class="rang" id="symBoutons" style="flex-wrap:wrap"></div></section><section id="symDetail" hidden></section></div>
 <div class="vue" data-vue="analyses" hidden id="analyses"></div>
 
@@ -307,6 +328,115 @@ function rendre(){
   $("mouvs").innerHTML=mouvements.length?`<table><tr><th>Date</th><th>Montant</th><th></th></tr>`+mouvements.map((m,i)=>`<tr><td>${esc(m.date)}</td><td class="${cl(m.montant)}">${esc(argent(m.montant))}</td><td><button data-m="${i}">Supprimer</button></td></tr>`).join("")+"</table>":"<small>Aucun mouvement enregistré.</small>";
 }
 
+/* ---- Opportunités (force des devises, avec connexion internet) ---- */
+const DEV8=["USD","EUR","GBP","AUD","NZD","CAD","CHF","JPY"];
+const PAIRES28="EURUSD GBPUSD AUDUSD NZDUSD USDCAD USDCHF USDJPY EURGBP EURAUD EURNZD EURCAD EURCHF EURJPY GBPAUD GBPNZD GBPCAD GBPCHF GBPJPY AUDNZD AUDCAD AUDCHF AUDJPY NZDCAD NZDCHF NZDJPY CADCHF CADJPY CHFJPY".split(" ");
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let opp=lsGet("diapolo_opp",null),cal=lsGet("diapolo_cal",null),oEnCours=false;
+const etoiles=g=>g>=60?3:g>=40?2:g>=25?1:0;
+function calcOpp(rates){
+  const dates=Object.keys(rates).sort();if(dates.length<22)return null;
+  const val=(d,c)=>c==="USD"?1:1/rates[d][c],last=dates[dates.length-1];
+  const perf=n=>{const d0=dates[dates.length-1-n],x={};for(const c of DEV8)x[c]=Math.log(val(last,c)/val(d0,c));const m=DEV8.reduce((a,c)=>a+x[c],0)/8,o={};for(const c of DEV8)o[c]=x[c]-m;return o};
+  const p5=perf(5),p20=perf(20),raw={};for(const c of DEV8)raw[c]=.5*p5[c]+.5*p20[c];
+  const mx=Math.max(...DEV8.map(c=>Math.abs(raw[c])))||1,score={};for(const c of DEV8)score[c]=Math.max(0,Math.min(100,Math.round(50+50*raw[c]/mx)));
+  const pct=o=>Object.fromEntries(DEV8.map(c=>[c,Math.round(o[c]*10000)/100]));
+  const paires=PAIRES28.map(k=>({k,b:k.slice(0,3),q:k.slice(3),gap:score[k.slice(0,3)]-score[k.slice(3)]}));
+  return {date:last,maj:Date.now(),score,p5:pct(p5),p20:pct(p20),paires};
+}
+async function lireTaux(){
+  const d=new Date(Date.now()-50*864e5).toISOString().slice(0,10),sy=DEV8.filter(c=>c!=="USD").join(",");
+  for(const u of [`https://api.frankfurter.dev/v1/${d}..?base=USD&symbols=${sy}`,`https://api.frankfurter.app/${d}..?from=USD&to=${sy}`]){
+    try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j&&j.rates)return j.rates}catch(e){}
+  }
+  return null;
+}
+async function lireCalendrier(){
+  try{const r=await fetch("https://nfs.faireconomy.media/ff_calendar_thisweek.json");if(!r.ok)return null;const j=await r.json();
+    return {maj:Date.now(),ev:j.filter(e=>e.impact==="High").map(e=>({t:e.title,c:e.country,d:e.date,f:e.forecast||"",p:e.previous||""}))}}catch(e){return null}
+}
+const fmtP=n=>(n>0?"+":"")+n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+function rendreOpp(){
+  if(!opp){$("oDevises").innerHTML="";$("oListe").innerHTML="";$("oEtat").textContent=navigator.onLine?"Chargement des données…":"Pas de connexion internet : les opportunités se chargent dès que vous êtes en ligne.";}
+  else{
+    $("oEtat").textContent=`Taux du ${opp.date} · mis à jour le ${new Date(opp.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}${navigator.onLine?"":" (hors ligne : dernières données gardées)"}`;
+    $("oDevises").innerHTML=DEV8.slice().sort((a,b)=>opp.score[b]-opp.score[a]).map(c=>`<div style="display:grid;grid-template-columns:48px 1fr 60px 78px;gap:8px;align-items:center;margin:5px 0"><b>${c}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[c]}%;height:100%;border-radius:6px;background:${opp.score[c]>=50?"var(--gain)":"var(--perte)"}"></div></div><span>${opp.score[c]}/100</span><small style="color:var(--doux)">${fmtP(opp.p5[c])} (5 j)</small></div>`).join("");
+    const nv=[[3,"Haute probabilité"],[2,"Probabilité moyenne"],[1,"Faible probabilité"]];
+    $("oListe").innerHTML=nv.map(([n,nom])=>{
+      const l=opp.paires.filter(p=>etoiles(Math.abs(p.gap))===n).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));if(!l.length)return "";
+      return `<section><h2>${esc(nom)} <span style="color:var(--accent)">${"★".repeat(n)}</span> <small style="color:var(--doux)">· ${l.length} paire${l.length>1?"s":""}</small></h2>`+l.map(p=>{
+        const fort=p.gap>0?p.b:p.q,faible=p.gap>0?p.q:p.b,achat=p.gap>0;
+        return `<div class="note" style="margin:8px 0;border-left:4px solid ${achat?"var(--gain)":"var(--perte)"};padding-left:10px"><div class="rang entre"><b style="font-size:1.1em">${esc(p.b)}/${esc(p.q)}</b><span class="${achat?"gain":"perte"}">${achat?"Plutôt à l'achat":"Plutôt à la vente"}</span></div>
+        <div style="color:var(--doux)">Devise forte : <b>${fort}</b> (${opp.score[fort]}/100) · Devise faible : <b>${faible}</b> (${opp.score[faible]}/100)</div>
+        <div>Écart de ${Math.abs(p.gap)} points. Sur 5 séances : ${fort} ${fmtP(opp.p5[fort])}, ${faible} ${fmtP(opp.p5[faible])} · sur 20 séances : ${fort} ${fmtP(opp.p20[fort])}, ${faible} ${fmtP(opp.p20[faible])} (par rapport à l'ensemble des devises).</div></div>`}).join("")+`</section>`}).join("")||`<section>Aucune paire avec un écart net aujourd'hui.</section>`;
+  }
+  if(cal&&cal.ev){
+    const now=Date.now(),l=cal.ev.filter(e=>new Date(e.d).getTime()>now-36e5).sort((a,b)=>new Date(a.d)-new Date(b.d));
+    $("oCal").innerHTML=l.length?l.map(e=>`<div class="rang entre" style="margin:6px 0"><span><b>${esc(e.c)}</b> · ${esc(e.t)}</span><small style="color:var(--doux)">${esc(new Date(e.d).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"}))}${e.f?` · prév. ${esc(e.f)}`:""}${e.p?` · préc. ${esc(e.p)}`:""}</small></div>`).join(""):"Plus d'annonce majeure à venir cette semaine.";
+  }else $("oCal").innerHTML=`Calendrier indisponible pour le moment. Voir le calendrier du site <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory</a>.`;
+  $("oNotif").hidden=!("Notification" in window)||Notification.permission==="granted";
+}
+function notifier(titre,corps){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icone-192.png"})).catch(()=>new Notification(titre,{body:corps}))}else new Notification(titre,{body:corps})}catch(e){}
+}
+function alertes(){
+  if(!opp)return;
+  const act=new Set(opp.paires.filter(p=>etoiles(Math.abs(p.gap))===3).map(p=>p.k+(p.gap>0?"+":"-"))),vus=lsGet("diapolo_vus",null);
+  if(vus)for(const k of act)if(!vus.includes(k))notifier("Nouvelle opportunité",`${k.slice(0,3)}/${k.slice(3,6)} : plutôt à ${k.endsWith("+")?"l'achat":"la vente"} (haute probabilité)`);
+  lsSet("diapolo_vus",[...act]);
+  if(cal&&cal.ev){const dej=lsGet("diapolo_ann",[]),now=Date.now();
+    for(const e of cal.ev){const t=new Date(e.d).getTime(),id=e.c+e.t+e.d;if(t>now&&t-now<=30*6e4&&!dej.includes(id)){notifier("Annonce dans moins de 30 min",`${e.c} · ${e.t}`);dej.push(id)}}
+    lsSet("diapolo_ann",dej.slice(-60))}
+}
+async function majOpp(force){
+  if(oEnCours)return;oEnCours=true;
+  try{
+    if(navigator.onLine){
+      if(force||!opp||Date.now()-opp.maj>36e5){const r=await lireTaux();if(r){const o=calcOpp(r);if(o){opp=o;lsSet("diapolo_opp",o)}}}
+      if(force||!cal||Date.now()-cal.maj>6e5){const c=await lireCalendrier();if(c){cal=c;lsSet("diapolo_cal",c)}}
+    }
+    alertes();
+  }catch(e){}
+  oEnCours=false;rendreOpp();
+}
+$("oMaj").onclick=()=>{$("oEtat").textContent="Actualisation…";majOpp(true)};
+$("oNotif").onclick=async()=>{if(!("Notification" in window)){dire("Les notifications ne sont pas disponibles sur cet appareil.");return}
+  const r=await Notification.requestPermission();dire(r==="granted"?"Notifications activées. Elles arrivent quand le journal est ouvert.":"Notifications refusées.");rendreOpp()};
+setInterval(()=>{if(document.visibilityState==="visible"&&!lecture)majOpp(false)},6e5);
+window.addEventListener("online",()=>majOpp(false));
+
+/* ---- Calculateur de lot ---- */
+function infoPaire(p){
+  const k=cleSym(p);let base="",quote="USD",contrat=100000,taux=null;
+  if(k==="XAUUSD"){base="XAU";contrat=100}else if(k==="XAGUSD"){base="XAG";contrat=5000}
+  else if(["US100","US30","SPX500"].includes(k)){contrat=1}
+  else if(k==="GER40"){contrat=1;quote="EUR"}
+  else if(/^[A-Z]{6}$/.test(k)&&MONNAIES.includes(k.slice(0,3))&&MONNAIES.includes(k.slice(3,6))){base=k.slice(0,3);quote=k.slice(3,6)}
+  else contrat=1;
+  if(quote!=="USD"&&base!=="USD"){taux=["JPY","CHF","CAD"].includes(quote)?{nom:"Prix actuel de USD"+quote,inverse:true}:{nom:"Prix actuel de "+quote+"USD",inverse:false}}
+  return {k,base,quote,contrat,taux}
+}
+let cDernier="";
+function calculer(){
+  const i=infoPaire($("cPaire").value);
+  if(i.k!==cDernier){cDernier=i.k;$("cContrat").value=i.contrat}
+  $("cLTaux").hidden=!i.taux;if(i.taux)$("cNomTaux").textContent=i.taux.nom+" (pour convertir en dollars)";
+  const cap=+$("cCompte").value,e=+$("cEntree").value,st=+$("cStop").value,r=+$("cRisque").value,ct=+$("cContrat").value,tx=+$("cTaux").value;
+  const sortie=(h,n)=>{$("cRes").innerHTML=h;$("cNote").textContent=n||""};
+  if(!(cap>0&&e>0&&st>0&&r>0&&ct>0)){sortie("","Remplissez le compte, les prix d'entrée et de stop, et le risque.");return}
+  const dist=Math.abs(e-st);if(!(dist>0)){sortie("","Le prix du stop doit être différent du prix d'entrée.");return}
+  let conv=1;
+  if(i.quote!=="USD"){if(i.base==="USD")conv=1/e;else{if(!(tx>0)){sortie("","Indiquez le prix actuel demandé ci-dessus pour convertir en dollars.");return}conv=i.taux.inverse?1/tx:tx}}
+  const risque=cap*r/100,parLot=ct*dist*conv,lots=risque/parLot,arrondi=Math.floor(lots*100+1e-9)/100;
+  const f=(n,d)=>n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+  sortie(`<div class="kpi"><small>Risque</small><b>${f(risque,2)} $</b></div><div class="kpi"><small>Taille du trade</small><b>${f(arrondi,2)} lot</b></div><div class="kpi"><small>Lot exact</small><b>${f(lots,3)}</b></div><div class="kpi"><small>Perte réelle au stop</small><b>${f(arrondi*parLot,2)} $</b></div>`,
+    `Distance du stop : ${f(dist,5).replace(/0+$/,"").replace(/,$/,"")} en prix. Le lot est arrondi vers le bas (0,01) pour ne pas dépasser le risque.`);
+}
+$("fCalc").oninput=calculer;
+$("cChips").onclick=e=>{const b=e.target.closest("button");if(b){$("cRisque").value=b.dataset.rp;calculer()}};
+
 /* ---- Symboles ---- */
 let symSel="";
 const ALIAS={GOLD:"XAUUSD",OR:"XAUUSD",XAU:"XAUUSD",SILVER:"XAGUSD",ARGENT:"XAGUSD",XAG:"XAGUSD",NAS100:"US100",USTEC:"US100",NDX:"US100",NDX100:"US100",NASDAQ:"US100",NASDAQ100:"US100",US100CASH:"US100",SP500:"SPX500",SPX:"SPX500",US500:"SPX500",DJ30:"US30",DOW:"US30",DJI:"US30",DAX:"GER40",DE40:"GER40",DAX40:"GER40"};
@@ -357,13 +487,15 @@ function champsForm(t){
 }
 
 /* ---- Onglets et commandes ---- */
-const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses",plan:"Plan de trading"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
+const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses",plan:"Plan de trading",calcul:"Calculateur de lot",opportunites:"Opportunités"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
 function aller(v){
   $("visio").hidden=true;
   $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
   if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
   for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
   if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalProp").value=reglages.capitalProp;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
+  if(v==="opportunites"){rendreOpp();majOpp(false)}
+  if(v==="calcul"){if(!$("cCompte").value)$("cCompte").value=capital();calculer()}
   if(v==="profil")remplirProfil();if(v==="partage")rendrePartages();
   if(v==="plan"){$("pTexte").value=plan.texte;$("pJ").value=plan.j;$("pS").value=plan.s;$("pM").value=plan.m}
 }
