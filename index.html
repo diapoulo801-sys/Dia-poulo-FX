@@ -495,14 +495,20 @@ function jaugeTaux(q){
   const arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
   return `<svg viewBox="0 0 120 66" role="img" aria-label="Taux de réussite">${arc(0,100,"var(--ligne)")}${arc(0,pg,"var(--gain)")}${arc(pg,pb,"var(--doux)")}${arc(pg+pb,nb?100-pg-pb:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,system-ui,sans-serif;fill:var(--texte)">${q.taux===null?"-":nf(q.taux,0)+"%"}</text></svg>`;
 }
+const SANS_STATS=["Prix / EMA 100","Confirmation de Dow","Type de clôture"],OUI_NON=["Respect de la stratégie","Pull-back","RR minimum 2,5"];
+function jaugeOui(oui,non){
+  const n=oui+non,p=n?100*oui/n:0,arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
+  return `<svg viewBox="0 0 120 66" role="img" aria-label="Pourcentage respecté">${arc(0,100,"var(--ligne)")}${arc(0,p,"var(--gain)")}${arc(p,n?100-p:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,system-ui,sans-serif;fill:var(--texte)">${n?nf(p,0)+"%":"-"}</text></svg>`;
+}
 function rendreStats(liste){
   $("fStrat").innerHTML=options(perso.strategies,"Toutes les stratégies",$("fStrat").value);
   const st=$("fStrat").value,se=$("fSens").value,l=liste.filter(t=>(!st||t.strategie===st)&&(!se||t.sens===se));
-  const cartes=perso.champs.map(c=>{const m=new Map();for(const t of l){const v=t.champs&&t.champs[c.nom];if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(t)}}
+  const cartes=perso.champs.filter(c=>!SANS_STATS.includes(c.nom)).map(c=>{if(OUI_NON.includes(c.nom)){const oui=l.filter(t=>t.champs&&t.champs[c.nom]==="Oui").length,non=l.filter(t=>t.champs&&t.champs[c.nom]==="Non").length;return `<section><h2>${esc(c.nom)}</h2>${oui+non?`<div class="dons"><div class="don" title="${oui} fois oui, ${non} fois non">${jaugeOui(oui,non)}<div>respecté</div></div></div>`:"<small>Aucune donnée renseignée</small>"}</section>`}
+  const m=new Map();for(const t of l){const v=t.champs&&t.champs[c.nom];if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(t)}}
     const ordre=[...c.valeurs.filter(v=>m.has(v)),...[...m.keys()].filter(v=>!c.valeurs.includes(v))];
     const ronds=ordre.map(v=>{const x=m.get(v),q=stats(x);return `<div class="don" title="${x.length} trade${x.length>1?"s":""} · ${q.g} gagnant${q.g>1?"s":""}, ${q.p} perdant${q.p>1?"s":""}, ${q.be} BE">${jaugeTaux(q)}<div>${esc(v)}</div></div>`}).join("");
     return `<section><h2>${esc(c.nom)}</h2>${ronds?`<div class="dons">${ronds}</div>`:"<small>Aucune donnée renseignée</small>"}</section>`}).join("");
-  $("statsPerso").innerHTML=`<small>Pourcentage de réussite pour chaque réponse. Passez la souris (ou appuyez longuement) sur un rond pour voir le détail.</small><div class="grille">${cartes}</div>`;
+  $("statsPerso").innerHTML=`<small>Pourcentage de réussite pour chaque réponse (et pourcentage respecté pour Respect de la stratégie, Pull-back et RR minimum). Passez la souris (ou appuyez longuement) sur un rond pour voir le détail.</small><div class="grille">${cartes}</div>`;
 }
 $("fStrat").onchange=$("fSens").onchange=()=>rendre();
 $("fPerso").onsubmit=e=>{e.preventDefault();
