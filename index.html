@@ -29,11 +29,11 @@ input,select,textarea{font:13px Inter,system-ui,sans-serif;padding:6px;border:1p
 textarea{min-height:260px;resize:vertical}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--doux);font:11px Inter,system-ui,sans-serif}
 .cal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.cal>div{background:var(--creux);border-radius:6px;padding:4px;min-height:46px;overflow:hidden;font-size:11px}.cal>.tete{min-height:0;background:none;color:var(--doux)}.cal b{display:block}.cal .hors{opacity:.4}
-.bord{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi h2{margin-bottom:6px;color:var(--doux)}.kpi{display:flex;flex-direction:column;gap:4px}.kpi svg{max-height:90px}
+.bord{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bord .kpi{padding:7px 9px;gap:3px}.kpi h2{margin-bottom:3px;color:var(--doux)}.kpi{display:flex;flex-direction:column;gap:4px}.kpi svg{max-height:62px}.bord .grand{font-size:17px}.bord table.mini td{padding:2px}.bord .jauge{height:6px}
 .grand{font:700 21px Sora,system-ui,sans-serif;display:block}#netAn .grand{display:inline}.jauge{height:7px;border-radius:4px;background:var(--creux);overflow:hidden}.jauge i{display:block;height:100%}
 table.mini td{padding:4px 2px;border:0}
 .captures{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.case{border:1px dashed var(--ligne);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}.case.active{border:2px solid var(--accent)}.case img{max-width:100%;max-height:150px;object-fit:contain}
-@media (max-width:760px){.bord,.captures{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){.bord{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){.captures{grid-template-columns:minmax(0,1fr)}}@media (max-width:420px){.bord{grid-template-columns:minmax(0,1fr)}}
 .corps{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}.contenu{display:flex;flex-direction:column;gap:12px;min-width:0}
 #nav{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px)}
 #nav strong{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:.06em;padding:8px 8px 4px}#nav button{text-align:left;background:none;border-color:transparent;padding:8px}#nav button[aria-pressed="true"]{background:var(--accent);color:var(--sur)}
@@ -290,6 +290,8 @@ function rendre(){
     carte("Drawdown",`<div class="rang entre"><b class="grand p">${nf(s.ddC)}${U}</b><b class="grand">${nf(s.dd)}${U}</b></div><div class="rang entre"><small>Courant</small><small>Max</small></div><div class="jauge"><i style="width:${s.dd?100*s.ddC/s.dd:0}%;background:var(--perte)"></i></div>`)+
     carte("Performance",`<div class="rang entre"><div><b class="grand">${s.pf===null?"-":nf(s.pf)}</b><small>Profit factor</small></div><div><b class="grand ${cl(s.esp)}">${fmt(s.esp)}</b><small>Espérance</small></div></div><div class="rang entre"><span class="g">${fmt(gm)}</span><span class="p">${fmt(pm)}</span></div><div class="jauge" style="background:var(--perte)"><i style="width:${gm-pm?100*gm/(gm-pm):0}%;background:var(--gain)"></i></div>`)+
     carte("Fréquence",grille([["","<small>Moy</small>","<small>Max</small>"],["Par jour",jm,jx],["Par semaine",sm,sx],["Par mois",mm,mx]]))+
+    carte("Trades",`<b class="grand">${nb}</b><div class="rang entre"><span class="g">${s.g} gagnants</span><span class="p">${s.p} perdants</span></div><div class="rang entre"><span>${s.be} sortis à BE</span></div>`)+
+    carte("Extrêmes",grille([["Meilleur",`<b class="g">${liste.length?fmt(Math.max(...liste.map(V))):"-"}</b>`],["Pire",`<b class="p">${liste.length?fmt(Math.min(...liste.map(V))):"-"}</b>`],["R par trade",`<b class="${cl(liste.length?liste.reduce((a,t)=>a+R(t),0):0)}">${liste.length?nf(liste.reduce((a,t)=>a+R(t),0)/liste.length)+" R":"-"}</b>`]]))+
     carte("Séries",grille([["","<small>Gagn.</small>","<small>Perd.</small>"],["Max",`<b class="g">${s.mG}</b>`,`<b class="p">${s.mP}</b>`],["Moy",series(1),series(-1)],["Drawdown moyen","",`<span class="p">${nf(ddMoyen)}${U}</span>`]]));
   const now=new Date(), pertes=l=>l.filter(t=>R(t)<-reglages.be).length;
   const j=pertes(liste.filter(t=>t.date.slice(0,10)===jour(now))), w=pertes(liste.filter(t=>t.date.slice(0,10)>=jour(lundi(now))&&t.date.slice(0,10)<=jour(now))), m=pertes(liste.filter(t=>t.date.slice(0,7)===jour(now).slice(0,7)));
