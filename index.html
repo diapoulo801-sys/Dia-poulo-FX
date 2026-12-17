@@ -33,6 +33,7 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--doux);font:11px Int
 .grand{font:700 21px Sora,system-ui,sans-serif;display:block}#netAn .grand{display:inline}.jauge{height:7px;border-radius:4px;background:var(--creux);overflow:hidden}.jauge i{display:block;height:100%}
 table.mini td{padding:4px 2px;border:0}
 .captures{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.case{border:1px dashed var(--ligne);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}.case.active{border:2px solid var(--accent)}.case img{max-width:100%;max-height:150px;object-fit:contain}
+.dons{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.don{text-align:center;background:var(--creux);border-radius:8px;padding:6px 4px;font-size:12px;min-width:0}.don svg{max-width:112px;max-height:66px;margin:0 auto}.don div{overflow-wrap:anywhere}
 .listeC{display:flex;flex-direction:column;gap:4px}.lt,.ls{display:grid;gap:8px;width:100%;text-align:left;padding:8px 10px;background:var(--creux);border:1px solid var(--ligne);border-radius:8px;font-size:13px;align-items:center;min-width:0}button.lt:hover,button.ls:hover{border-color:var(--accent)}.lt{grid-template-columns:86px minmax(0,1fr) 62px 80px 110px}.lt.tete{background:none;border-color:transparent;color:var(--doux);font-size:11px;padding-top:2px;padding-bottom:2px}.ls{grid-template-columns:minmax(0,1fr) 90px 100px}.lt>*,.ls>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.fg>div{background:var(--creux);border-radius:8px;padding:7px 10px;min-width:0}.fg small{display:block;color:var(--doux);font-size:11px}.fg b{font-weight:600;overflow-wrap:anywhere}#ficheImgs img{max-width:100%;border-radius:8px;border:1px solid var(--ligne);margin:6px 0 14px}
 @media (max-width:520px){.lt{grid-template-columns:70px minmax(0,1fr) 54px 64px}.lt>:last-child{display:none}}
@@ -122,7 +123,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 </div>
 
 <div class="vue" data-vue="fiche" hidden><section><div class="rang entre"><button id="fRetour">← Retour</button><div class="rang" id="fActions"></div></div><div id="fiche"></div><div id="ficheImgs"></div></section></div>
-<div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2>Trades</h2><button id="bOrdre"></button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2 id="titreTrades">Trades</h2><button id="bOrdre"></button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
 <div class="vue" data-vue="calcul" hidden><section><h2>Calculateur de lot</h2>
 <p style="color:var(--doux)">Compte en dollars (USD). Indiquez le prix du stop loss : le lot est calculé pour risquer le pourcentage choisi.</p>
 <form id="fCalc" onsubmit="return false" style="display:grid;gap:10px">
@@ -313,7 +314,7 @@ function rendre(){
     carte("Drawdown",`<div class="rang entre"><b class="grand p">${nf(s.ddC)}${U}</b><b class="grand">${nf(s.dd)}${U}</b></div><div class="rang entre"><small>Courant</small><small>Max</small></div><div class="jauge"><i style="width:${s.dd?100*s.ddC/s.dd:0}%;background:var(--perte)"></i></div>`)+
     carte("Performance",`<div class="rang entre"><div><b class="grand">${s.pf===null?"-":nf(s.pf)}</b><small>Profit factor</small></div><div><b class="grand ${cl(s.esp)}">${fmt(s.esp)}</b><small>Espérance</small></div></div><div class="rang entre"><span class="g">${fmt(gm)}</span><span class="p">${fmt(pm)}</span></div><div class="jauge" style="background:var(--perte)"><i style="width:${gm-pm?100*gm/(gm-pm):0}%;background:var(--gain)"></i></div>`)+
     carte("Fréquence",grille([["","<small>Moy</small>","<small>Max</small>"],["Par jour",jm,jx],["Par semaine",sm,sx],["Par mois",mm,mx]]))+
-    carte("Trades",`<b class="grand">${nb}</b><div class="rang entre"><span class="g">${s.g} gagnants</span><span class="p">${s.p} perdants</span></div><div class="rang entre"><span>${s.be} sortis à BE</span></div>`)+
+    carte("Trades",`<b class="grand">${nb} <small>trades au total</small></b><div class="rang entre"><span class="g">${s.g} gagnants</span><span class="p">${s.p} perdants</span></div><div class="rang entre"><span>${s.be} sortis à BE</span></div>`)+
     carte("Extrêmes",grille([["Meilleur",`<b class="g">${liste.length?fmt(Math.max(...liste.map(V))):"-"}</b>`],["Pire",`<b class="p">${liste.length?fmt(Math.min(...liste.map(V))):"-"}</b>`],["R par trade",`<b class="${cl(liste.length?liste.reduce((a,t)=>a+R(t),0):0)}">${liste.length?nf(liste.reduce((a,t)=>a+R(t),0)/liste.length)+" R":"-"}</b>`]]))+
     carte("Séries",grille([["","<small>Gagn.</small>","<small>Perd.</small>"],["Max",`<b class="g">${s.mG}</b>`,`<b class="p">${s.mP}</b>`],["Moy",series(1),series(-1)],["Drawdown moyen","",`<span class="p">${nf(ddMoyen)}${U}</span>`]]));
   const now=new Date(), pertes=l=>l.filter(t=>R(t)<-reglages.be).length;
@@ -338,6 +339,7 @@ function rendre(){
     h+=`<div>${semaine.length?`<b class="${cl(somme(semaine))}">${fmt(somme(semaine))}</b>`:"-"}</div>`}
   $("cal").innerHTML=h;
   $("liste").innerHTML=liste.length?lignes(triee(liste).slice(0,limite)):"<small>Aucun trade pour le moment.</small>";
+  $("titreTrades").textContent=`Trades (${liste.length} au total)`;
   $("bOrdre").textContent=ordreAsc?"Du plus ancien au plus récent":"Du plus récent au plus ancien";
   $("bPlus").hidden=liste.length<=limite;
   rendreSymboles(liste);rendreFiche();
@@ -488,17 +490,19 @@ $("symDetail").onclick=e=>$("liste").onclick(e);
 
 /* ---- Stats champs perso ---- */
 const options=(l,vide,choisi)=>`<option value="">${vide}</option>`+[...new Set([...l,...(choisi?[choisi]:[])])].map(x=>`<option${x===choisi?" selected":""}>${esc(x)}</option>`).join("");
+function jaugeTaux(q){
+  const nb=q.g+q.be+q.p,pg=nb?100*q.g/nb:0,pb=nb?100*q.be/nb:0;
+  const arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
+  return `<svg viewBox="0 0 120 66" role="img" aria-label="Taux de réussite">${arc(0,100,"var(--ligne)")}${arc(0,pg,"var(--gain)")}${arc(pg,pb,"var(--doux)")}${arc(pg+pb,nb?100-pg-pb:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,system-ui,sans-serif;fill:var(--texte)">${q.taux===null?"-":nf(q.taux,0)+"%"}</text></svg>`;
+}
 function rendreStats(liste){
   $("fStrat").innerHTML=options(perso.strategies,"Toutes les stratégies",$("fStrat").value);
   const st=$("fStrat").value,se=$("fSens").value,l=liste.filter(t=>(!st||t.strategie===st)&&(!se||t.sens===se));
-  const combos=[];
   const cartes=perso.champs.map(c=>{const m=new Map();for(const t of l){const v=t.champs&&t.champs[c.nom];if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(t)}}
-    const lignes=[...m].map(([v,x])=>{const q=stats(x),r=x.reduce((a,t)=>a+R(t),0)/x.length;if(x.length>=3)combos.push({nom:c.nom+" : "+v,r,n:x.length});
-      return `<tr><td>${esc(v)}</td><td>${x.length}</td><td>${q.taux===null?"-":nf(q.taux,0)+" %"}</td><td class="${cl(r)}">${nf(r)}</td><td class="${cl(q.tot)}">${fmt(q.tot)}</td></tr>`}).join("");
-    return `<section><h2>${esc(c.nom)}</h2>${lignes?`<div class="defile"><table><tr><th>Valeur</th><th>Trades</th><th>Réussite</th><th>R moyen</th><th>Total</th></tr>${lignes}</table></div>`:"<small>Aucune donnée renseignée</small>"}</section>`}).join("");
-  combos.sort((a,b)=>b.r-a.r);
-  const top=(titre,x)=>`<section><h2>${titre}</h2>${x.length?x.map(c=>`<div class="rang entre"><span>${esc(c.nom)} (${c.n} trades)</span><b class="${cl(c.r)}">${nf(c.r)} R</b></div>`).join(""):"<small>Il faut au moins 3 trades pour une même réponse.</small>"}</section>`;
-  $("statsPerso").innerHTML=`<div class="grille">${top("Meilleures réponses",combos.filter(c=>c.r>0).slice(0,3))}${top("Pires réponses",combos.filter(c=>c.r<0).slice(-3).reverse())}</div><div class="grille">${cartes}</div>`;
+    const ordre=[...c.valeurs.filter(v=>m.has(v)),...[...m.keys()].filter(v=>!c.valeurs.includes(v))];
+    const ronds=ordre.map(v=>{const x=m.get(v),q=stats(x);return `<div class="don" title="${x.length} trade${x.length>1?"s":""} · ${q.g} gagnant${q.g>1?"s":""}, ${q.p} perdant${q.p>1?"s":""}, ${q.be} BE">${jaugeTaux(q)}<div>${esc(v)}</div></div>`}).join("");
+    return `<section><h2>${esc(c.nom)}</h2>${ronds?`<div class="dons">${ronds}</div>`:"<small>Aucune donnée renseignée</small>"}</section>`}).join("");
+  $("statsPerso").innerHTML=`<small>Pourcentage de réussite pour chaque réponse. Passez la souris (ou appuyez longuement) sur un rond pour voir le détail.</small><div class="grille">${cartes}</div>`;
 }
 $("fStrat").onchange=$("fSens").onchange=()=>rendre();
 $("fPerso").onsubmit=e=>{e.preventDefault();
