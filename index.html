@@ -122,7 +122,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 </div>
 
 <div class="vue" data-vue="fiche" hidden><section><div class="rang entre"><button id="fRetour">← Retour</button><div class="rang" id="fActions"></div></div><div id="fiche"></div><div id="ficheImgs"></div></section></div>
-<div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2 id="titreTrades">Trades</h2><button id="bOrdre"></button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2>Trades</h2><button id="bOrdre"></button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
 <div class="vue" data-vue="calcul" hidden><section><h2>Calculateur de lot</h2>
 <p style="color:var(--doux)">Compte en dollars (USD). Indiquez le prix du stop loss : le lot est calculé pour risquer le pourcentage choisi.</p>
 <form id="fCalc" onsubmit="return false" style="display:grid;gap:10px">
@@ -313,7 +313,7 @@ function rendre(){
     carte("Drawdown",`<div class="rang entre"><b class="grand p">${nf(s.ddC)}${U}</b><b class="grand">${nf(s.dd)}${U}</b></div><div class="rang entre"><small>Courant</small><small>Max</small></div><div class="jauge"><i style="width:${s.dd?100*s.ddC/s.dd:0}%;background:var(--perte)"></i></div>`)+
     carte("Performance",`<div class="rang entre"><div><b class="grand">${s.pf===null?"-":nf(s.pf)}</b><small>Profit factor</small></div><div><b class="grand ${cl(s.esp)}">${fmt(s.esp)}</b><small>Espérance</small></div></div><div class="rang entre"><span class="g">${fmt(gm)}</span><span class="p">${fmt(pm)}</span></div><div class="jauge" style="background:var(--perte)"><i style="width:${gm-pm?100*gm/(gm-pm):0}%;background:var(--gain)"></i></div>`)+
     carte("Fréquence",grille([["","<small>Moy</small>","<small>Max</small>"],["Par jour",jm,jx],["Par semaine",sm,sx],["Par mois",mm,mx]]))+
-    carte("Trades",`<b class="grand">${nb} <small>trades au total</small></b><div class="rang entre"><span class="g">${s.g} gagnants</span><span class="p">${s.p} perdants</span></div><div class="rang entre"><span>${s.be} sortis à BE</span></div>`)+
+    carte("Trades",`<b class="grand">${nb}</b><div class="rang entre"><span class="g">${s.g} gagnants</span><span class="p">${s.p} perdants</span></div><div class="rang entre"><span>${s.be} sortis à BE</span></div>`)+
     carte("Extrêmes",grille([["Meilleur",`<b class="g">${liste.length?fmt(Math.max(...liste.map(V))):"-"}</b>`],["Pire",`<b class="p">${liste.length?fmt(Math.min(...liste.map(V))):"-"}</b>`],["R par trade",`<b class="${cl(liste.length?liste.reduce((a,t)=>a+R(t),0):0)}">${liste.length?nf(liste.reduce((a,t)=>a+R(t),0)/liste.length)+" R":"-"}</b>`]]))+
     carte("Séries",grille([["","<small>Gagn.</small>","<small>Perd.</small>"],["Max",`<b class="g">${s.mG}</b>`,`<b class="p">${s.mP}</b>`],["Moy",series(1),series(-1)],["Drawdown moyen","",`<span class="p">${nf(ddMoyen)}${U}</span>`]]));
   const now=new Date(), pertes=l=>l.filter(t=>R(t)<-reglages.be).length;
@@ -338,7 +338,6 @@ function rendre(){
     h+=`<div>${semaine.length?`<b class="${cl(somme(semaine))}">${fmt(somme(semaine))}</b>`:"-"}</div>`}
   $("cal").innerHTML=h;
   $("liste").innerHTML=liste.length?lignes(triee(liste).slice(0,limite)):"<small>Aucun trade pour le moment.</small>";
-  $("titreTrades").textContent=`Trades (${liste.length} au total)`;
   $("bOrdre").textContent=ordreAsc?"Du plus ancien au plus récent":"Du plus récent au plus ancien";
   $("bPlus").hidden=liste.length<=limite;
   rendreSymboles(liste);rendreFiche();
