@@ -5,8 +5,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
 <style>
 /* Mise en page : bandeau + onglets, chiffres clés compacts, courbe + année, calendrier. Bleu fort par défaut, version claire au choix. */
-:root{--bg:#0a2230;--carte:#123545;--creux:#0e2b3a;--texte:#f1f7f7;--doux:#a3c0c6;--ligne:#245264;--accent:#2e90ff;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#16405a;--bleu:#2e90ff;color-scheme:dark}
-:root[data-mode="clair"]{--bg:#edf4f7;--carte:#fff;--creux:#f2f8fa;--texte:#102a43;--doux:#52707f;--ligne:#cfe0e7;--accent:#087f68;--sur:#fff;--gain:#087a50;--perte:#b4232f;--alerte:#dcf2ee;--bleu:#1766c2;color-scheme:light}
+:root{--bg:#0a2230;--carte:#123545;--creux:#0e2b3a;--texte:#f1f7f7;--doux:#a3c0c6;--ligne:#245264;--accent:#2e90ff;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#16405a;--bleu:#2e90ff;--orange:#f5b94a;--haut:#16405a;color-scheme:dark}
+:root[data-mode="clair"]{--bg:#edf4f7;--carte:#fff;--creux:#f2f8fa;--texte:#102a43;--doux:#52707f;--ligne:#cfe0e7;--accent:#087f68;--sur:#fff;--gain:#087a50;--perte:#b4232f;--alerte:#dcf2ee;--bleu:#1766c2;--orange:#c77700;--haut:#dcf2ee;color-scheme:light}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--texte);font:13px/1.45 Inter,system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{max-width:1340px;margin:0 auto;display:flex;flex-direction:column;gap:12px;font-variant-numeric:tabular-nums}
@@ -34,9 +34,10 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--doux);font:11px Int
 table.mini td{padding:4px 2px;border:0}
 .captures{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.case{border:1px dashed var(--ligne);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}.case.active{border:2px solid var(--accent)}.case img{max-width:100%;max-height:150px;object-fit:contain}
 .dons{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.don{text-align:center;background:var(--creux);border-radius:8px;padding:6px 4px;font-size:12px;min-width:0}.don svg{max-width:112px;max-height:66px;margin:0 auto}.don div{overflow-wrap:anywhere}
+a.bouton{display:inline-block;padding:8px 12px;border:1px solid var(--ligne);border-radius:8px;color:var(--texte);text-decoration:none;background:var(--carte)}.cdeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#fCalc details summary{cursor:pointer;color:var(--doux)}
 .listeC{display:flex;flex-direction:column;gap:4px}.lt,.ls{display:grid;gap:8px;width:100%;text-align:left;padding:8px 10px;background:var(--creux);border:1px solid var(--ligne);border-radius:8px;font-size:13px;align-items:center;min-width:0}button.lt:hover,button.ls:hover{border-color:var(--accent)}.lt{grid-template-columns:86px minmax(0,1fr) 62px 80px 110px}.lt.tete{background:none;border-color:transparent;color:var(--doux);font-size:11px;padding-top:2px;padding-bottom:2px}.ls{grid-template-columns:minmax(0,1fr) 90px 100px}.lt>*,.ls>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.fg>div{background:var(--creux);border-radius:8px;padding:7px 10px;min-width:0}.fg small{display:block;color:var(--doux);font-size:11px}.fg b{font-weight:600;overflow-wrap:anywhere}#ficheImgs img{max-width:100%;border-radius:8px;border:1px solid var(--ligne);margin:6px 0 14px}
-@media (max-width:520px){.lt{grid-template-columns:70px minmax(0,1fr) 54px 64px}.lt>:last-child{display:none}}
+@media (max-width:640px){.lt{grid-template-columns:minmax(0,1fr) 74px 80px}.lt>:nth-child(3),.lt>:last-child{display:none}}
 @media (max-width:1000px){.bord{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){.captures{grid-template-columns:minmax(0,1fr)}}@media (max-width:420px){.bord{grid-template-columns:minmax(0,1fr)}}
 .corps{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.contenu{display:flex;flex-direction:column;gap:12px;min-width:0}
 #nav{background:var(--carte);border:1px solid var(--ligne);border-radius:0 10px 10px 0;padding:calc(env(safe-area-inset-top,0px) + 12px) 8px 12px;display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:250px;max-width:84vw;overflow:auto;z-index:50;transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s}#nav.ouvert{transform:none;visibility:visible}#voile{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}#voile[hidden]{display:none}#bMenu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0}#bMenu svg{width:22px;height:22px;max-height:none}@media (prefers-reduced-motion:reduce){#nav{transition:none}}
@@ -45,6 +46,87 @@ table.mini td{padding:4px 2px;border:0}
 @media (max-width:760px){.grille{grid-template-columns:minmax(0,1fr)}}
 body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.lecture #compte{display:none!important}
 .suf{position:relative;display:block}.suf input{padding-right:34px}.suf i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--doux);pointer-events:none}
+
+/* ===== Refonte style ProTradingLabs ===== */
+
+
+section,.kpi{border-radius:16px}
+.ptl{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ptl-t{font:700 22px Sora,system-ui,sans-serif;letter-spacing:-.01em}
+.seg{display:inline-flex;gap:2px;background:var(--creux);border:1px solid var(--ligne);border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:6px 14px;border-radius:7px;color:var(--doux)}
+.seg button[aria-pressed="true"],.tabs button[aria-pressed="true"],.pills button[aria-pressed="true"]{background:var(--accent);color:var(--sur);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.ptl-btn{display:inline-flex;gap:7px;align-items:center;background:none;border-radius:8px;padding:8px 12px}.ptl-btn svg{width:15px;height:15px}
+.tabs{display:flex;gap:4px;background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:5px;overflow-x:auto}.tabs button{border:0;background:none;color:var(--doux);padding:9px 16px;border-radius:9px;font-size:13px;white-space:nowrap}.tabs button:hover{color:var(--texte)}
+.pills{display:inline-flex;gap:3px;background:var(--creux);border:1px solid var(--ligne);border-radius:11px;padding:4px;flex-wrap:wrap}.pills button{border:0;background:none;color:var(--doux);padding:6px 12px;border-radius:8px}
+.strip{display:grid;grid-template-columns:1.05fr 1.1fr 1fr 1.1fr 1.1fr 1.1fr;background:var(--carte);border:1px solid var(--ligne);border-radius:20px;overflow:hidden}
+.sc{padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0;border-left:1px solid var(--ligne)}.sc:first-child{border-left:0}
+.sc h3{margin:0;font:600 13px Inter,system-ui,sans-serif;display:flex;gap:6px;align-items:center}.inf{font:600 9px Inter,sans-serif;width:14px;height:14px;border:1px solid var(--doux);border-radius:50%;display:inline-grid;place-items:center;color:var(--doux);font-style:normal;cursor:help}
+.big{font:700 28px Sora,system-ui,sans-serif;letter-spacing:-.02em;display:block}.sc .big.m{font-size:24px}
+.sc svg.mini{max-height:54px}.sc table td{padding:3px 4px}.sc table th{font-size:11px;padding:0 4px 3px;color:var(--doux)}
+.sc .bar{height:6px;border-radius:4px;background:var(--creux);overflow:hidden;margin-top:auto}.sc .bar i{display:block;height:100%;border-radius:4px}
+.mcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.mc{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:18px 16px;display:flex;gap:14px;align-items:center;min-width:0}
+.mc .ic{width:42px;height:42px;border-radius:12px;background:var(--creux);border:1px solid var(--ligne);display:grid;place-items:center;flex:none;color:var(--texte)}.mc .ic svg{width:19px;height:19px}
+.mc small{display:block;font-weight:600;color:var(--texte)}.mc b{font:700 20px Sora,system-ui,sans-serif;display:block;white-space:nowrap}.mc em{font-style:normal;font-size:12px;color:var(--doux)}
+.calS{padding:18px}
+.cal{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(70px,.8fr);gap:8px;min-width:720px}
+.cal>div{background:var(--creux);border:1px solid var(--ligne);border-radius:14px;padding:10px 12px;min-height:104px;font-size:13px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;text-align:right}
+.cal>.tete{min-height:0;background:var(--haut);color:var(--texte);font-weight:600;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:12px}
+.cal>.sem{align-items:center;justify-content:center}
+.cal>.cg{background:rgba(79,214,160,.14)}.cal>.cp{background:rgba(255,141,141,.14)}.cal .hors{opacity:.4}
+.cal .jn{color:var(--doux);font-weight:600}.cal .vv{font:700 16px Sora,system-ui,sans-serif}.cal .nb{font-size:12px;color:var(--doux)}
+@media (max-width:1100px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.sc:nth-child(4){border-left:0}.sc:nth-child(n+4){border-top:1px solid var(--ligne)}.mcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.sc,.sc:nth-child(4){border-left:1px solid var(--ligne);border-top:1px solid var(--ligne)}.sc:nth-child(odd){border-left:0}.mcards{grid-template-columns:repeat(2,minmax(0,1fr))}.ptl{padding:14px}.big{font-size:23px}}
+
+/* trades + fenêtre de détail */
+.lt{grid-template-columns:minmax(120px,1.3fr) 92px 70px 100px 120px;padding:10px 12px;border-radius:12px}
+.lt.tete{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.sp{display:inline-flex;gap:8px;align-items:center;min-width:0}.sp b{background:var(--haut);border:1px solid var(--ligne);border-radius:8px;padding:3px 9px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.ico{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 8px Inter,sans-serif;color:#fff;flex:none}
+#modalFiche{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end}.mfond{position:absolute;inset:0;background:rgba(0,0,0,.65)}
+.mpanel{position:relative;width:min(940px,100%);height:100%;overflow:auto;background:var(--carte);border-left:1px solid var(--ligne);padding:20px 24px 30px;display:flex;flex-direction:column;gap:18px}
+.mtete{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.mtitre{font:700 24px Sora,system-ui,sans-serif}.mtitre small{font:500 14px Inter,sans-serif;margin-left:6px}
+.mmetr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:var(--creux);border:1px solid var(--ligne);border-radius:14px;padding:16px 18px}.mmetr small{display:block}.mmetr b{font:700 22px Sora,system-ui,sans-serif}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fi{background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:10px 14px;min-width:0}.fi small{display:block;margin-bottom:3px}.fi b{font-weight:600;overflow-wrap:anywhere}.fi.l{grid-column:1/-1}
+.dir{display:inline-flex;background:var(--haut);border-radius:9px;padding:3px;gap:2px}.dir span{padding:6px 18px;border-radius:7px;color:var(--doux);font-weight:600}.dir span.on{background:var(--accent);color:var(--sur)}
+.pill{display:inline-block;background:var(--haut);border:1px solid var(--ligne);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin:2px 4px 2px 0}
+.fres{display:flex;gap:6px;flex-wrap:wrap}.fres button{background:none;border-color:transparent;color:var(--doux)}.fres button[aria-pressed="true"]{background:var(--accent);color:var(--sur)}
+@media (max-width:640px){.mmetr{grid-template-columns:repeat(2,minmax(0,1fr))}.mgrid{grid-template-columns:minmax(0,1fr)}.mpanel{padding:14px}}
+
+/* analyses, plan, stats, erreurs */
+.fbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:12px 14px}
+.fb{display:inline-flex;flex-direction:row;align-items:center;gap:8px;background:var(--creux);border:1px solid var(--ligne);border-radius:10px;padding:2px 10px;font-weight:600;color:var(--texte)}.fb select{border:0;background:none;width:auto;padding:8px 4px;font-weight:600}
+.fbar.adv{justify-content:flex-start}
+.hm{width:100%;border-collapse:separate;border-spacing:4px;white-space:nowrap}.hm th{font-size:11px;color:var(--doux);font-weight:600;padding:4px;text-align:center;border:0}.hm th:first-child{text-align:right}.hm td{border:0;text-align:center;border-radius:7px;padding:6px 4px;font-weight:600;font-size:12px;min-width:46px;background:var(--creux)}.hm td:first-child{background:none;text-align:right;font-weight:700;padding-right:8px}
+.leg{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--doux)}.leg i{display:block;width:44px;height:6px;border-radius:4px}
+.mxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media (max-width:900px){.mxs{grid-template-columns:minmax(0,1fr)}}
+.sub{background:var(--creux);border:1px solid var(--ligne);border-radius:14px;padding:14px;overflow:auto}.sub h3{margin:0 0 8px;font-size:14px}
+.pl3{display:grid;grid-template-columns:minmax(200px,.8fr) 1.6fr 1.4fr;background:var(--carte);border:1px solid var(--ligne);border-radius:20px;overflow:hidden}
+.pl3>div{padding:18px 22px;min-width:0}.pl3>div+div{border-left:1px solid var(--ligne)}.pl3 h2{font-size:17px;margin-bottom:10px}
+.pl3 .pied{grid-column:1/-1;border-top:1px solid var(--ligne);border-left:0!important;padding:12px 22px;color:var(--doux)}
+.ring{width:150px;height:150px;margin:6px auto;display:block}
+.rg{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;margin:9px 0;font-size:13px}.rg i{display:block;height:6px;border-radius:4px;background:var(--haut);overflow:hidden}.rg i u{display:block;height:100%;background:var(--perte)}.rg b{text-align:right}
+.reg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}@media (max-width:900px){.pl3,.reg2{grid-template-columns:minmax(0,1fr)}.pl3>div+div{border-left:0;border-top:1px solid var(--ligne)}}
+.rc{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:18px}.rc h3{margin:0 0 14px;font-size:16px;display:flex;gap:10px;align-items:center}.rc h3 .ic{width:30px;height:30px;border-radius:50%;background:var(--haut);display:grid;place-items:center}
+.lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lim>div{background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:10px}.lim label{font-weight:600;color:var(--texte)}.lim .suf i{right:8px}
+.curs{width:100%;accent-color:var(--orange)}.piste{height:6px;border-radius:4px;background:linear-gradient(90deg,#37d197,#f5a623,#eb5858);margin:6px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button[aria-pressed="true"]{background:var(--perte);border-color:var(--perte);color:#fff}
+.stl{column-count:2;column-gap:16px}@media (max-width:900px){.stl{column-count:1}}
+.sca{break-inside:avoid;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.sca header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border:0;flex-wrap:wrap}.sca header small{font-size:12px}
+.vp{display:inline-block;background:var(--haut);border:1px solid var(--ligne);border-radius:8px;padding:3px 10px;font-weight:700;font-size:12px}
+.vt{width:100%;border-collapse:collapse;font-size:13px}.vt th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);padding:8px 10px;border-top:1px solid var(--ligne)}.vt td{padding:10px;border-top:1px solid var(--ligne)}.vt td,.vt th{text-align:left}.vt tr.cl{cursor:pointer}.vt tr.cl:hover{background:var(--creux)}.vt .ni td{color:var(--doux);font-style:italic}
+.w1{color:var(--gain)}.w2{color:var(--orange)}.w3{color:var(--perte)}.up{color:var(--gain)}.dn{color:var(--perte)}
+.moy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--carte);border:1px solid var(--ligne);border-radius:16px}.moy>div{padding:16px 18px;min-width:0}.moy>div+div{border-left:1px solid var(--ligne)}.moy h3{margin:0 0 10px;font-size:14px}
+.moy .rw{display:grid;grid-template-columns:130px 1fr auto auto;gap:10px;padding:7px 0;border-bottom:1px dashed var(--ligne);align-items:center}.moy .rw:last-child{border:0}.moy .rw b.v{font-weight:700}
+@media (max-width:760px){.moy{grid-template-columns:minmax(0,1fr)}.moy>div+div{border-left:0;border-top:1px solid var(--ligne)}.moy .rw{grid-template-columns:90px 1fr auto auto}}
+.ek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media (max-width:900px){.ek{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ek>div{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:18px 20px}.ek b{font:700 28px Sora,system-ui,sans-serif;display:block;margin:6px 0 2px}
+.eb{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:8px 0}.eb i{display:block;height:26px;border-radius:5px;background:#f87171}
+.emx{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:13px}.emx>div{min-height:34px;border-radius:6px;display:grid;place-items:center;font-weight:700}.emx .z{border:1px dashed var(--ligne)}.emx .h{font-weight:600;font-size:12px;text-align:center;min-height:0}
+.evo{display:flex;gap:14px;align-items:flex-end;height:200px;border-bottom:1px solid var(--ligne);padding:0 10px}.evo>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--doux);gap:4px}.evo i{display:block;width:min(60px,100%);background:#f87171;border-radius:5px 5px 0 0}
+.pe{background:rgba(255,141,141,.15);color:#ff7a6b;border:1px solid rgba(255,141,141,.45);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.da{border-radius:8px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid}.da.a{color:var(--gain);border-color:rgba(79,214,160,.5);background:rgba(79,214,160,.1)}.da.v{color:var(--perte);border-color:rgba(255,141,141,.5);background:rgba(255,141,141,.1)}
 </style>
 <main>
 <div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
@@ -66,7 +148,6 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   <div class="rang"><button id="bMenu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div><h1>Diapolo <span>FX</span></h1><small id="etat">Chargement du journal…</small></div></div>
   <div class="rang">
     <select id="compte" aria-label="Compte" style="width:auto"><option value="reel">Compte réel</option><option value="prop">Compte prop firm</option><option value="backtest">Backtest</option></select>
-    <button id="uR" aria-pressed="true">R</button><button id="uP" aria-pressed="false">%</button>
     <button id="bMode">Mode clair</button>
     <button id="bCompte" hidden></button>
     <label class="btn plein" for="fichier" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" style="color:var(--sur)">Importer MT4 / MT5</label>
@@ -76,6 +157,10 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   </div>
 </header>
 <div id="voile" hidden></div><div class="corps"><nav id="nav" aria-label="Menu"></nav><div class="contenu">
+<div class="ptl" id="ptl" hidden><div class="rang entre"><div><div class="ptl-t">Journal de trading</div><small id="ptlSous"></small></div>
+  <div class="rang"><div class="seg" role="group" aria-label="Unité des statistiques"><button id="uR" aria-pressed="true" title="Chaque trade rapporté à son risque : un stop loss vaut −1R">R</button><button id="uP" aria-pressed="false" title="Chaque trade rapporté au capital">%</button></div>
+  <button class="ptl-btn" id="bInstall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Installer l'application</button></div></div>
+  <div class="tabs" id="ptlTabs" role="tablist"></div></div>
 <div class="note" id="message" role="status" hidden></div>
 
 <section id="ajout" hidden><h2 id="titreForm">Nouveau trade</h2>
@@ -93,7 +178,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   <div style="grid-column:1/-1"><strong>Résultat</strong>
     <div class="rang" id="choixRes" style="margin-top:4px"><button type="button" data-res="gain" aria-pressed="true">Gain</button><button type="button" data-res="perte" aria-pressed="false">Perte</button><button type="button" data-res="be" aria-pressed="false">Sorti à BE</button></div></div>
   <label id="lRR"><span id="tRRnom">RR obtenu (ex. 1,3)</span><input id="tRR" type="number" step="any" min="0.01" placeholder="1,3"></label>
-  <label>Erreur commise<select id="tErreur"><option value="">Aucune</option><option>Entrée sans clôture</option><option>Entrée trop tôt</option><option>Stop non respecté</option><option>Stop déplacé trop vite</option><option>Risque trop grand</option><option>Hors du plan</option><option>Émotion (peur, revanche)</option></select></label>
+  <label>Erreur commise<select id="tErreur"><option value="">Aucune</option><option>Entrée sans clôture</option><option>Entrée trop tôt</option><option>Stop non respecté</option><option>Stop déplacé trop vite</option><option>Risque trop grand</option><option>Hors du plan</option><option>Émotion (peur, revanche)</option><option>Clôture trop tôt</option></select></label>
   <label>Figure<select id="tNote"><option value="">Aucune</option><option>Double top</option><option>Double bottom</option><option>Épaule-tête-épaule</option><option>Épaule-tête-épaule inversée</option><option>Consolidation</option></select></label>
   <label>Type de structure<select id="tStruct"><option value="">Non précisé</option><option value="Détachée 1">Structure détachée 1</option><option value="Détachée 2">Structure détachée 2</option><option value="Two in one">Two in one (2 structures dans une seule)</option></select></label>
   <div class="champs" id="tChamps"></div>
@@ -113,34 +198,40 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
     <div>Réglez votre capital et votre risque dans « Réglages », puis importez le rapport HTML de MetaTrader ou ajoutez un trade.</div>
     <small>MT5 : Historique, clic droit, Rapport, HTML. MT4 : Historique du compte, clic droit, Enregistrer comme rapport détaillé.</small>
     <div><button id="bExemple">Voir un exemple fictif</button></div></section>
-  <div class="bord" id="kpis"></div>
+  <div class="strip" id="kpis"></div>
   <div class="deux">
-    <section><div class="rang entre"><h2>Performance cumulée</h2><div class="rang"><div class="rang" id="periodes"></div><button id="bTrace" aria-pressed="false">Barres par trade</button></div></div><div id="courbe"></div></section>
+    <section><div class="rang entre"><h2>Performance cumulée</h2><div class="rang"><div class="pills" id="periodes"></div><button id="bTrace" aria-pressed="false">Barres par trade</button></div></div><div id="courbe"></div></section>
     <section><div class="rang entre"><h2 id="titreAn"></h2><div class="rang"><button id="anM" aria-label="Année précédente">‹</button><button id="anP" aria-label="Année suivante">›</button></div></div><div id="netAn"></div><div id="barres"></div></section>
   </div>
   <div class="note" id="discipline"></div>
-  <section><div class="rang entre"><h2 id="titreMois"></h2><div class="rang"><button id="moM" aria-label="Mois précédent">‹</button><button id="moA">Aujourd'hui</button><button id="moP" aria-label="Mois suivant">›</button></div></div><div class="defile"><div class="cal" id="cal"></div></div></section>
+  <div class="mcards" id="mCards"></div>
+  <section class="calS"><div class="rang entre"><h2 id="titreMois" style="text-transform:capitalize;font-size:17px"></h2><div class="rang"><button id="moM" aria-label="Mois précédent">‹</button><button id="moA">Aujourd'hui</button><button id="moP" aria-label="Mois suivant">›</button></div></div><div class="defile"><div class="cal" id="cal"></div></div></section>
 </div>
 
-<div class="vue" data-vue="fiche" hidden><section><div class="rang entre"><button id="fRetour">← Retour</button><div class="rang" id="fActions"></div></div><div id="fiche"></div><div id="ficheImgs"></div></section></div>
-<div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2 id="titreTrades">Trades</h2><button id="bOrdre"></button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2 id="titreTrades">Trades</h2><button id="bOrdre"></button></div><div class="rang entre"><div class="fres" id="fResBar"><button data-r="gain" aria-pressed="false">↗ Gagnants</button><button data-r="be" aria-pressed="false">— BE</button><button data-r="perte" aria-pressed="false">↘ Perdants</button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small></div><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
 <div class="vue" data-vue="calcul" hidden><section><h2>Calculateur de lot</h2>
-<p style="color:var(--doux)">Compte en dollars (USD). Indiquez le prix du stop loss : le lot est calculé pour risquer le pourcentage choisi.</p>
-<form id="fCalc" onsubmit="return false" style="display:grid;gap:10px">
-  <label>Paire<input id="cPaire" list="paires" placeholder="Rechercher : EUR, XAU…" autocomplete="off"></label>
-  <label>Taille du compte (USD)<input id="cCompte" type="number" step="any" min="0"></label>
-  <label>Prix d'entrée<input id="cEntree" type="number" step="any" min="0"></label>
-  <label>Prix du stop loss<input id="cStop" type="number" step="any" min="0"></label>
-  <div><label>Risque (% du compte)<span class="suf"><input id="cRisque" type="number" step="any" min="0.01" max="100" value="1"><i>%</i></span></label>
-    <div class="rang" id="cChips" style="margin-top:4px"><button type="button" data-rp="0.25">0,25 %</button><button type="button" data-rp="0.5">0,5 %</button><button type="button" data-rp="0.8">0,8 %</button><button type="button" data-rp="1">1 %</button></div></div>
-  <label>Valeur du contrat (modifiable)<input id="cContrat" type="number" step="any" min="0"></label>
-  <label id="cLTaux" hidden><span id="cNomTaux"></span><input id="cTaux" type="number" step="any" min="0"></label>
+<form id="fCalc" onsubmit="return false" style="display:grid;gap:12px;max-width:640px">
+  <div class="cdeux"><label>Paire de devises<input id="cPaire" list="paires" placeholder="EURUSD, XAUUSD…" autocomplete="off"></label>
+  <label>Devise du compte<input id="cDevise" value="USD" readonly></label></div>
+  <div class="cdeux"><label>Taille du compte<input id="cCompte" type="number" step="any" min="0" inputmode="decimal"></label>
+  <label>Stop loss en pips<input id="cPips" type="number" step="any" min="0" inputmode="decimal"></label></div>
+  <label>Ratio de risque<span class="cdeux" style="grid-template-columns:minmax(0,1fr) 150px"><input id="cRisque" type="number" step="any" min="0" value="1" inputmode="decimal"><select id="cMode"><option value="pct">% du compte</option><option value="usd">Montant en $</option></select></span></label>
+  <div class="rang" id="cChips"><button type="button" data-rp="0.25">0,25 %</button><button type="button" data-rp="0.5">0,5 %</button><button type="button" data-rp="0.8">0,8 %</button><button type="button" data-rp="1">1 %</button></div>
+  <label>Taille du trade<span class="cdeux" style="grid-template-columns:minmax(0,1fr) 150px"><input id="cTaille" readonly placeholder="Résultat"><select id="cUnite"><option value="lots">Lots</option><option value="unites">Unités</option></select></span></label>
+  <details><summary>Réglages avancés (prix, valeur du contrat)</summary><div style="display:grid;gap:10px;margin-top:8px">
+    <label>Prix d'entrée / prix actuel de la paire<input id="cEntree" type="number" step="any" min="0"></label>
+    <label>Prix du stop loss (remplit les pips tout seul)<input id="cStop" type="number" step="any" min="0"></label>
+    <label>Taille d'un pip (en prix)<input id="cPip" type="number" step="any" min="0"></label>
+    <label>Valeur du contrat<input id="cContrat" type="number" step="any" min="0"></label>
+    <label id="cLTaux" hidden><span id="cNomTaux"></span><input id="cTaux" type="number" step="any" min="0"></label></div></details>
+  <div class="rang entre"><button type="button" id="cEffacer">Effacer</button><button type="button" id="cCalculer" class="plein">Calculer</button></div>
 </form>
 <div id="cRes" class="kpis" style="margin-top:12px"></div><p id="cNote" style="color:var(--doux)"></p></section></div>
-<div class="vue" data-vue="opportunites" hidden><section><h2>Opportunités</h2>
+<div class="vue" data-vue="opportunites" hidden><section><h2>Macroéconomie</h2>
 <p style="color:var(--doux)">Les paires classées par probabilité : on associe les devises les plus fortes aux plus faibles. Plus il y a d'étoiles, plus l'écart est net.</p>
 <div class="rang"><button id="oMaj">Actualiser</button><button id="oNotif">Activer les notifications</button></div>
 <p id="oEtat" style="color:var(--doux)"></p></section>
+<section><h2>Résumé du jour</h2><div id="oResume"></div><div class="rang" style="margin-top:8px"><a id="oMail" class="bouton" href="#">M'envoyer ce résumé par e-mail</a></div></section>
 <section><h2>Force des devises</h2><div id="oDevises"></div></section>
 <div id="oListe"></div>
 <section><h2>Annonces importantes de la semaine</h2><div id="oCal"></div></section>
@@ -149,8 +240,8 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
 <div class="vue" data-vue="analyses" hidden id="analyses"></div>
 
 <div class="vue" data-vue="stats" hidden>
-  <section><h2>Filtres</h2><div class="rang"><label>Stratégie<select id="fStrat"></select></label><label>Direction<select id="fSens"><option value="">Toutes</option><option value="achat">Achat</option><option value="vente">Vente</option></select></label></div></section>
-  <div id="statsPerso" class="vue"></div>
+  <div id="statsBarre" class="vue"></div>
+  <div id="statsPerso" class="vue"></div><section id="statsDetail" hidden></section>
   <section><h2>Personnaliser mes champs</h2><form id="fPerso" style="grid-template-columns:minmax(0,1fr)">
     <label>Stratégies (une par ligne)<textarea id="xStrats" style="min-height:70px"></textarea></label>
     <label>Champs (une ligne par champ, au format Nom : choix 1, choix 2)<textarea id="xChamps" style="min-height:200px"></textarea></label>
@@ -168,10 +259,7 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   <small>Restaurer ajoute les trades de la sauvegarde. Un même trade, le plan, les réglages et les champs sont remplacés par ceux de la sauvegarde.</small>
 </section></div>
 
-<div class="vue" data-vue="plan" hidden><section><h2>Mon plan de trading</h2>
-<form id="fPlan" style="grid-template-columns:minmax(0,1fr)"><label>Mes règles<textarea id="pTexte" maxlength="30000"></textarea></label>
-<div class="rang"><label>SL max par jour<input id="pJ" type="number" min="1"></label><label>SL max par semaine<input id="pS" type="number" min="1"></label><label>SL max par mois<input id="pM" type="number" min="1"></label></div>
-<div><button class="plein">Enregistrer le plan</button></div></form></section></div>
+<div class="vue" data-vue="plan" hidden id="planVue"></div>
 
 <div class="vue" data-vue="mouvements" hidden><section><h2>Dépôts et retraits</h2>
 <form id="fMouv"><label>Date<input id="mDate" type="date" required></label><label>Type<select id="mType"><option value="1">Dépôt</option><option value="-1">Retrait</option></select></label><label>Montant<input id="mMontant" type="number" step="any" min="0.01" required></label><button class="plein">Enregistrer</button></form>
@@ -195,15 +283,19 @@ body.lecture #bAjout,body.lecture label[for=fichier],body.lecture #bCompte,body.
   <label>Devise<select id="rDevise"><option>USD</option><option>EUR</option><option>XOF</option></select></label>
   <label>Risque par trade (= 1 R)<input id="rRisque" type="number" step="any" min="0.01" required></label>
   <label>Équilibre (BE) si R entre ±<input id="rBE" type="number" step="0.01" min="0" required></label>
+  <label style="flex-direction:row;align-items:center;gap:8px"><input id="rMacro" type="checkbox" style="width:auto"> Afficher la rubrique Macroéconomie</label>
   <button class="plein">Enregistrer les réglages</button>
 </form></section></div>
 </div></div>
+<div id="modalFiche" hidden><div class="mfond" id="mfond"></div><aside class="mpanel" role="dialog" aria-modal="true" aria-label="Détail du trade">
+  <div class="mtete"><div class="rang"><button id="fPrec" aria-label="Trade précédent">‹</button><button id="fSuiv" aria-label="Trade suivant">›</button><div><div class="mtitre" id="fTitre"></div><small id="fSousTitre"></small></div></div><div class="rang"><span class="rang" id="fActions"></span><button id="fRetour" class="plein">Fermer</button></div></div>
+  <div class="mmetr" id="fMetr"></div><div class="tabs" id="fTabs" role="tablist"></div><div id="fiche"></div><div id="ficheImgs"></div></aside></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let lecture=false,profil={nom:""},partages=[];
 const MENU_L={"Journal partagé":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses"}};
-let reglages={capital:6000,capitalProp:10000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
+let reglages={macro:false,capital:6000,capitalProp:10000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
 let compte="reel", local=false;
 const capital=()=>compte==="reel"?reglages.capital:compte==="prop"?reglages.capitalProp:reglages.capitalBT;
 const NOMS_COMPTE={reel:"Compte réel",prop:"Compte prop firm",backtest:"Backtest"};
@@ -250,7 +342,7 @@ function tableau(titre,liste,cle,ordre){
   return `<section><h2>${titre}</h2><div class="defile"><table><tr><th></th><th>Trades</th><th>Réussite</th><th>Total</th><th>Résultat</th></tr>`+cles.map(k=>{const s=stats(m.get(k));
     return `<tr><td>${esc(k)}</td><td>${s.n}</td><td>${s.taux===null?"-":nf(s.taux,0)+" %"}</td><td class="${cl(s.tot)}">${fmt(s.tot)}</td><td class="${cl(s.net)}">${esc(argent(s.net))}</td></tr>`}).join("")+"</table></div></section>";
 }
-function courbe(l){
+function courbe(l,idg="degrade"){
   const W=600,H=260,G=52,pic=[],bas=[],c=[0];let tot=0,m=0,dd=0;
   pic.push(0);bas.push(0);
   for(const t of l){tot+=V(t);m=Math.max(m,tot);dd=Math.max(dd,m-tot);c.push(tot);pic.push(m);bas.push(m-dd)}
@@ -262,8 +354,8 @@ function courbe(l){
   const base=y(Math.min(0,min));
   const trace=barresTrade
     ?c.slice(1).map((v,i)=>{const d=v-c[i],w=Math.max(1,(W-G-10)/n*.7);return `<rect x="${x(i+1)-w}" y="${Math.min(y(d),y(0))}" width="${w}" height="${Math.abs(y(d)-y(0))}" fill="var(${d<0?"--perte":"--gain"})"/>`}).join("")
-    :`<polygon points="${x(0)},${base} ${pts(c)} ${x(n)},${base}" fill="url(#degrade)"/><polyline points="${pts(pic)}" fill="none" stroke="var(--gain)" stroke-dasharray="5 4"/><polyline points="${pts(bas)}" fill="none" stroke="var(--perte)" stroke-dasharray="5 4"/><polyline points="${pts(c)}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(c[n])}" r="4" fill="var(--accent)"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance"><defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".4"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${rep}${trace}${axe}</svg>`+(barresTrade?"<small>Une barre par trade.</small>":`<div class="rang"><span class="g">- - Plus haut atteint</span><span class="p">- - Plus haut moins drawdown max</span></div>`);
+    :`<polygon points="${x(0)},${base} ${pts(c)} ${x(n)},${base}" fill="url(#${idg})"/><polyline points="${pts(pic)}" fill="none" stroke="var(--gain)" stroke-dasharray="5 4"/><polyline points="${pts(bas)}" fill="none" stroke="var(--perte)" stroke-dasharray="5 4"/><polyline points="${pts(c)}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(c[n])}" r="4" fill="var(--accent)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance"><defs><linearGradient id="${idg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e90ff" stop-opacity=".55"/><stop offset="1" stop-color="#2e90ff" stop-opacity="0"/></linearGradient></defs>${rep}${trace}${axe}</svg>`+(barresTrade?"<small>Une barre par trade.</small>":`<div class="rang"><span class="g">- - Plus haut atteint</span><span class="p">- - Plus haut moins drawdown max</span></div>`);
 }
 function barres(vals){
   const W=400,H=220,max=Math.max(0,...vals),min=Math.min(0,...vals),e=(max-min)||1,y=v=>20+(max-v)*(H-56)/e;
@@ -271,30 +363,109 @@ function barres(vals){
     const x=i*W/12+6,h=Math.abs(y(v)-y(0));
     return `<rect x="${x}" y="${Math.min(y(v),y(0))}" width="21" height="${h}" fill="var(${v<0?"--perte":"--gain"})"><title>${fmt(v)}</title></rect>`+(v?`<text x="${x+10}" y="${v>0?y(v)-5:y(v)+12}" text-anchor="middle">${nf(v,1)}</text>`:"")+`<text x="${x+10}" y="${H-5}" text-anchor="middle">${"JFMAMJJASOND"[i]}</text>`}).join("")+"</svg>";
 }
+const PHASES=["Avant entrée","Entrée","Management","Clôture du trade"];
+const ERR_PHASE={"Risque trop grand":0,"Hors du plan":0,"Entrée sans clôture":1,"Entrée trop tôt":1,"Stop non respecté":2,"Stop déplacé trop vite":2,"Émotion (peur, revanche)":2,"Clôture trop tôt":3,"Sortie manuelle prématurée":3};
+const phaseErr=e=>PHASES[ERR_PHASE[e]??2];
+let errLim=5;
+function rendreErreurs(liste){
+  const e=liste.filter(t=>t.erreur),n=liste.length;
+  if(!e.length){$("erreurs").innerHTML="<section><h2>Erreurs</h2><small>Aucune erreur notée. Choisissez « Erreur commise » dans vos trades pour les suivre ici.</small></section>";return}
+  const m=new Map();for(const t of e)m.set(t.erreur,(m.get(t.erreur)||0)+1);
+  const cat=[...m].sort((a,b)=>b[1]-a[1]),mx=cat[0][1],ph=PHASES.map((_,i)=>i);
+  const mois=new Map();for(const t of e){const k=t.date.slice(0,7);mois.set(k,(mois.get(k)||0)+1)}
+  const mk=[...mois.keys()].sort().slice(-12),mm=Math.max(...mois.values());
+  const ticks=Array.from({length:Math.min(mx,6)+1},(_,i)=>Math.round(i*mx/Math.min(mx,6)));
+  const pct=100*e.length/n;
+  $("erreurs").innerHTML=`<div class="ek"><div><small>Erreurs totales</small><b class="p">${e.length}</b><small>sur ${e.length} trade${e.length>1?"s":""}</small></div><div><small>Types d'erreurs</small><b>${cat.length}</b><small>catégories identifiées</small></div><div><small>Plus fréquente</small><b style="font-size:21px">${esc(cat[0][0])}</b><small>${cat[0][1]} occurrence${cat[0][1]>1?"s":""}</small></div><div><small>Trades avec erreurs</small><b class="p">${nf(pct,1)}%</b><small>${e.length}/${n} trades</small></div></div>
+  <div class="deux" style="grid-template-columns:1fr 1fr"><section><h2>Erreurs par catégorie</h2>${cat.map(([k,v])=>`<div class="eb"><small style="text-align:right">${esc(k)}</small><i style="width:${100*v/mx}%" title="${v}"></i></div>`).join("")}<div class="eb"><span></span><div class="rang entre">${ticks.map(x=>`<small>${x}</small>`).join("")}</div></div></section>
+  <section><h2>Erreurs par phase</h2><div class="emx"><div class="h"></div>${PHASES.map(p=>`<div class="h">${p}</div>`).join("")}${cat.map(([k,v])=>`<div style="place-items:center start;font-weight:600">${esc(k)}</div>`+ph.map(i=>(ERR_PHASE[k]??2)===i?`<div style="background:rgba(248,113,113,${(.35+.6*v/mx).toFixed(2)});color:#fff">${v}</div>`:`<div class="z"></div>`).join("")).join("")}</div><div class="rang" style="justify-content:flex-end;margin-top:10px"><small>Moins</small><span class="pe" style="padding:6px"></span><span class="pe" style="padding:6px;background:rgba(248,113,113,.6)"></span><span class="pe" style="padding:6px;background:#f87171"></span><small>Plus</small></div></section></div>
+  <section><h2>Évolution des erreurs</h2><div class="evo">${mk.map(k=>`<div><i style="height:${100*mois.get(k)/mm*.8}%" title="${mois.get(k)}"></i><span>${MM[+k.slice(5)-1]} ${k.slice(2,4)}</span></div>`).join("")}</div></section>
+  <section><h2>Trades récents avec erreurs</h2><div class="defile"><table class="vt"><tr><th>Symbole</th><th>Ouverture</th><th>Clôture</th><th>Durée</th><th>Direction</th><th style="text-align:right">P/L</th><th style="text-align:right">Ratio</th><th>Unité de temps</th><th>Erreurs</th></tr>${triee(e).reverse().slice(0,errLim).map(t=>`<tr class="cl" data-fiche="${esc(t.id)}"><td><span class="sp">${icone(t.paire)}<b>${esc(t.paire)}</b></span></td><td>${esc(dFr2(t.debut||t.date))}</td><td>${esc(dFr2(t.date))}</td><td>${dureeTxt(t.debut,t.date)}</td><td><span class="da ${t.sens==="vente"?"v":"a"}">${t.sens==="vente"?"↓ Vente":"↑ Achat"}</span></td><td style="text-align:right" class="${cl(t.profit)}">${esc(argent(t.profit))}</td><td style="text-align:right" class="${cl(R(t))}">${R(t)>0?"+":""}${nf(R(t))}R</td><td>${t.ut?`<span class="vp">${esc(t.ut)}</span>`:""}</td><td><span class="pe">${esc(t.erreur)}</span></td></tr>`).join("")}</table></div><div class="rang entre"><small>${Math.min(errLim,e.length)} trade${e.length>1?"s":""} affiché${e.length>1?"s":""}</small>${e.length>errLim?'<button id="errPlus">Charger plus</button>':""}</div></section>`;
+}
 const lundi=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
 
 let ordreAsc=false,ficheId=null,ficheRetour="trades",ficheJeton=0;
 const triee=l=>ordreAsc?l.slice():l.slice().reverse();
-const ligne=t=>`<button class="lt" data-fiche="${esc(t.id)}"><span>${esc(t.date.slice(0,10).split("-").reverse().join("/"))}</span><b>${esc(t.paire)}</b><span>${t.sens==="vente"?"Vente":"Achat"}</span><span class="${cl(V(t))}">${fmt(V(t))}</span><span class="${cl(t.profit)}">${esc(argent(t.profit))}</span></button>`;
-const lignes=l=>`<div class="lt tete"><span>Date</span><span>Paire</span><span>Sens</span><span>Résultat</span><span>Montant</span></div>`+l.map(ligne).join("");
+const COUL=["#3b82f6","#a855f7","#f59e0b","#06b6d4","#f97316","#64748b","#ec4899","#22c55e"];
+const icone=p=>{let h=0;for(const c of p)h=(h*31+c.charCodeAt(0))%997;return `<span class="ico" style="background:${COUL[h%COUL.length]}">${esc(p.replace(/[^A-Za-z0-9]/g,"").slice(0,3).toUpperCase())}</span>`};
+const resDe=t=>Math.abs(R(t))<=reglages.be?"be":R(t)>0?"gain":"perte";
+let resFiltre="";
+const ligne=t=>`<button class="lt" data-fiche="${esc(t.id)}"><span class="sp">${icone(t.paire)}<b>${esc(t.paire)}</b></span><span>${esc(t.date.slice(0,10).split("-").reverse().join("/"))}</span><span>${t.sens==="vente"?"Vente":"Achat"}</span><span class="${cl(V(t))}">${fmt(V(t))}</span><span class="${cl(t.profit)}">${esc(argent(t.profit))}</span></button>`;
+const lignes=l=>`<div class="lt tete"><span>Symbole</span><span>Date</span><span>Sens</span><span>Résultat</span><span>Montant</span></div>`+l.map(ligne).join("");
 const trouver=id=>trades.get(id)||(exemple&&exemple.find(t=>t.id===id));
-function ouvrirFiche(id){const cur=[...document.querySelectorAll("[data-vue]")].find(e=>!e.hidden);if(cur&&cur.dataset.vue!=="fiche")ficheRetour=cur.dataset.vue;ficheId=id;for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!=="fiche";$("visio").hidden=true;rendreFiche(true);window.scrollTo(0,0)}
-function fermerFiche(){ficheId=null;aller(ficheRetour)}
+let ficheTab="trade";
+const dureeTxt=(a,b)=>{if(!a||!b)return "—";const m=Math.round((new Date(b)-new Date(a))/60000);if(!(m>=0))return "—";const j=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return (j?j+"j ":"")+(h||j?h+"h ":"")+mi+"m"};
+const dFr=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" · "+x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+const dFr2=d=>{const x=new Date(d);return isNaN(x)?"—":x.toLocaleDateString("fr-FR")+" "+x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+function ouvrirFiche(id){ficheId=id;ficheTab="trade";$("modalFiche").hidden=false;document.body.style.overflow="hidden";rendreFiche(true);$("fiche").closest(".mpanel").scrollTop=0}
+function fermerFiche(){ficheId=null;$("modalFiche").hidden=true;document.body.style.overflow=""}
+const voisin=n=>{const l=triee(tout()),i=l.findIndex(t=>t.id===ficheId),t=l[i+n];if(t){aSupprimer=null;ouvrirFiche(t.id)}};
 function rendreFiche(images){
-  const cadre=$("fiche").closest("[data-vue]");if(cadre.hidden||!ficheId)return;
+  if($("modalFiche").hidden||!ficheId)return;
   const t=trouver(ficheId);if(!t){fermerFiche();return}
   const oui=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
-  const champs=Object.entries(t.champs||{}).filter(([k,v])=>oui(v)&&!(k==="Figure"&&v===t.note));
-  const l=[["Compte",NOMS_COMPTE[t.compte||"reel"]],["Début",(t.debut||"").replace("T"," ")],["Fin",t.date.replace("T"," ")],["Paire",t.paire],["Sens",t.sens==="vente"?"Vente":"Achat"],["Stratégie",t.strategie],["Unité de temps",t.ut],["Prix d'entrée",t.pe],["Stop loss",t.ps],["Prix de sortie",t.px],["Risque",t.rpct?nf(t.rpct)+" %":""],["RR",t.rr!==undefined?nf(t.rr)+" R":""],["Lot",t.lot],["Figure",t.note],...champs,["Erreur",t.erreur]].filter(([k,v])=>oui(v));
-  $("fiche").innerHTML=`<div class="rang entre" style="margin:10px 0"><h2 style="margin:0">${esc(t.paire)} · ${t.sens==="vente"?"Vente":"Achat"}</h2><div style="text-align:right"><b class="grand ${cl(V(t))}">${fmt(V(t))}</b><span class="${cl(t.profit)}">${esc(argent(t.profit))}</span></div></div><div class="fg">${l.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
+  const all=tout(),avant=all.filter(x=>x.date<t.date).reduce((a,x)=>a+x.profit,0),solde=capital()+avant;
+  const champs=perso.champs.filter(c=>oui((t.champs||{})[c.nom])||(c.nom==="Figure"&&oui(t.note)));
+  const nAn=champs.length;
+  $("fTitre").innerHTML=`${esc(t.paire)} <small>${t.sens==="vente"?"Vente":"Achat"} · ${t.res==="be"?"BE":R(t)>0?"Gain":R(t)<0?"Perte":"BE"}</small>`;
+  $("fSousTitre").textContent=dFr(t.debut||t.date);
+  const rp=t.rpct||(t.risque&&capital()?100*t.risque/capital():0),rm=t.risque>0?t.risque:reglages.risque;
+  $("fMetr").innerHTML=`<div><small>Résultat net</small><b class="${cl(t.profit)}">${esc(argent(t.profit))}</b></div><div><small>Ratio</small><b class="${cl(R(t))}">${R(t)>0?"+":""}${nf(R(t))}R</b></div><div><small>Risque</small><b>${rp?nf(rp,1)+"%":"—"}</b></div><div><small>Durée</small><b>${dureeTxt(t.debut,t.date)}</b></div>`;
+  const err=oui(t.erreur)?1:0;
+  $("fTabs").innerHTML=[["journal","Journal"],["trade","Trade"],["analyse",`Analyse (${nAn})`],["erreurs",`Erreurs${err?" (1)":""}`]].map(([k,n])=>`<button role="tab" data-ft="${k}" aria-pressed="${k===ficheTab}" style="flex:1">${n}</button>`).join("");
+  const fi=(k,v,c="")=>`<div class="fi ${c}"><small>${k}</small><b>${v}</b></div>`;
+  let h="";
+  if(ficheTab==="trade"){
+    h=`<div class="mgrid">${fi("Capital de base",esc(argent(capital())))}${fi("Solde à l'ouverture",esc(argent(solde)))}
+    ${fi("Symbole",`<span class="sp">${icone(t.paire)}<b>${esc(t.paire)}</b></span>`)}${fi("Direction",`<span class="dir"><span class="${t.sens==="achat"?"on":""}">Achat</span><span class="${t.sens==="vente"?"on":""}">Vente</span></span>`)}
+    ${fi("Ouverture",esc(dFr2(t.debut)))}${fi("Fermeture",esc(dFr2(t.date)))}
+    ${fi("P&L brut",`<span class="${cl(t.profit)}">${esc(argent(t.profit))}</span>`)}${fi("Ratio R:R",nf(R(t)))}
+    ${fi("Unité de temps",esc(t.ut||"—"))}${fi("Stratégie",esc(t.strategie||"—"))}
+    ${fi("Risque (% capital investi)",rp?nf(rp):"—")}${fi("Risque ("+esc(reglages.devise)+") <span style='font-weight:400'>("+nf(solde?100*rm/solde:0)+" % du solde)</span>",nf(rm))}
+    ${[["Prix d'entrée",t.pe],["Stop loss",t.ps],["Prix de sortie",t.px],["Lot",t.lot]].filter(([k,v])=>oui(v)).map(([k,v])=>fi(k,esc(v))).join("")}
+    ${fi("Tags",(t.strategie?`<span class="pill">${esc(t.strategie)}</span>`:"")+(t.note?`<span class="pill">${esc(t.note)}</span>`:"")+(t.ut?`<span class="pill">${esc(t.ut)}</span>`:"")||"—","l")}</div><small>Base : ${esc(argent(capital()))} (capital investi). Pour changer une valeur, utilisez « Modifier ».</small>`;
+  }else if(ficheTab==="analyse"){
+    h=champs.length?`<div class="mgrid">${champs.map(c=>fi(esc(c.nom),esc((t.champs||{})[c.nom]||t.note))).join("")}</div>`:"<small>Aucun champ d'analyse renseigné pour ce trade.</small>";
+  }else if(ficheTab==="erreurs"){
+    h=err?`<div class="mgrid">${fi("Erreur commise",esc(t.erreur))}${fi("Phase",esc(phaseErr(t.erreur)))}</div>`:"<small>Aucune erreur notée sur ce trade.</small>";
+  }else h=`<small>Les 3 captures de ce trade sont affichées ci-dessous.</small>`;
+  $("fiche").innerHTML=h;
   $("fActions").innerHTML=exemple||lecture?"":`<button data-fmod="${esc(t.id)}">Modifier</button><button data-fsup="${esc(t.id)}">${aSupprimer===t.id?"Confirmer la suppression":"Supprimer"}</button>`;
+  const l=triee(all),i=l.findIndex(x=>x.id===t.id);$("fPrec").disabled=i<=0;$("fSuiv").disabled=i<0||i>=l.length-1;
+  $("ficheImgs").hidden=ficheTab!=="journal";
   if(!images)return;
   const jeton=++ficheJeton;$("ficheImgs").innerHTML="";
   presentes(t).forEach((a,i)=>{if(!a)return;lireImage(t.id+SUFF[i]).then(u=>{if(jeton!==ficheJeton||!u||!u.startsWith("data:image/"))return;const d=document.createElement("div");d.innerHTML=`<h2>${i+1}. ${NOMS[i]}</h2><img alt="${NOMS[i]}" src="${esc(u)}">`;$("ficheImgs").append(d)}).catch(()=>{})});
 }
+function bandeau(liste){
+  const s=stats(liste), flux=compte==="reel"?mouvements.reduce((a,m)=>a+m.montant,0):0;
+  const U=unite==="R"?" R":" %";
+  const freq=cle=>{const m={};for(const t of liste){const k=cle(t);m[k]=(m[k]||0)+1}const v=Object.values(m);return [v.length?nf(liste.length/v.length,1):"0",v.length?Math.max(...v):0]};
+  const series=signe=>{const l=[];let n=0;for(const t of liste){const r=R(t);if(Math.abs(r)>reglages.be&&Math.sign(r)===signe)n++;else if(Math.abs(r)>reglages.be&&n){l.push(n);n=0}}if(n)l.push(n);return l.length?nf(l.reduce((a,b)=>a+b)/l.length,1):"0"};
+  const creux=[];{let tot=0,pic=0,c=0;for(const t of liste){tot+=V(t);if(tot>=pic){if(c)creux.push(c);c=0;pic=tot}else c=Math.max(c,pic-tot)}if(c)creux.push(c)}
+  const ddMoyen=creux.length?creux.reduce((a,b)=>a+b)/creux.length:0;
+  const moyV=f=>{const l=liste.map(V).filter(f);return l.length?l.reduce((a,b)=>a+b)/l.length:0}, gm=moyV(v=>v>0), pm=moyV(v=>v<0);
+  const mini=c=>{const a=Math.min(...c),e=Math.max(...c)-a||1;return `<svg viewBox="0 0 100 30" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="1.5" points="${c.map((v,i)=>(i*100/Math.max(1,c.length-1)).toFixed(1)+","+(28-(v-a)*26/e).toFixed(1)).join(" ")}"/></svg>`};
+  const nb=s.g+s.be+s.p, pg=nb?100*s.g/nb:0, pb=nb?100*s.be/nb:0;
+  const arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
+  const carte=(titre,corps)=>`<div class="kpi"><h2>${titre}</h2>${corps}</div>`;
+  const grille=l=>`<table class="mini">${l.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+  const u=unite==="R"?"R":"%",sg=v=>v>0?"+":"",SYM={USD:"$",EUR:"€",XOF:"F"}[reglages.devise]||reglages.devise;
+  const court=v=>Math.abs(v)>=1e5?nf(v/1e3,1)+"k "+SYM:nf(v,reglages.devise==="XOF"?0:2)+" "+SYM;
+  const cel=(t,info,c)=>`<div class="sc"><h3>${t}<i class="inf" title="${esc(info)}">i</i></h3>${c}</div>`;
+  const capitalTotal=capital()+s.net+(exemple?0:flux);
+  const [jm,jx]=freq(t=>t.date.slice(0,10)),[sm,sx]=freq(t=>jour(lundi(new Date(t.date)))),[mm,mx]=freq(t=>t.date.slice(0,7));
+  const cap=capitalTotal;
+  return cel("Capital","Capital de départ + résultat net"+(compte==="reel"?" + dépôts/retraits":""),`<b class="big">${esc(court(cap))}</b>${mini(s.courbe)}<div class="rang entre"><span class="${cl(s.net)}">${sg(s.net)}${esc(court(s.net))}</span><span class="${cl(s.tot)}">${sg(s.tot)}${nf(s.tot)}${u}</span></div><small>${s.n} trades</small>`)+
+    cel("Win rate","Gagnants / (gagnants + perdants). Les BE ne comptent pas.",`<svg viewBox="0 0 120 70" style="max-width:190px;margin:4px auto 0" role="img" aria-label="Taux de réussite">${arc(0,100,"var(--ligne)")}${arc(0,pg,"var(--gain)")}${arc(pg,pb,"var(--doux)")}${arc(pg+pb,nb?100-pg-pb:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 19px Sora,sans-serif;fill:var(--texte)">${s.taux===null?"-":nf(s.taux,0)+"%"}</text></svg><div class="rang entre"><b class="g">${s.g} G</b><b>${s.be} BE</b><b class="p">${s.p} P</b></div>`)+
+    cel("Drawdown","Baisse depuis le plus haut atteint",`<div class="rang entre"><b class="big m">${s.ddC?"-"+nf(s.ddC)+u:"0"+u}</b><b class="big m p">${s.dd?"-"+nf(s.dd)+u:"0"+u}</b></div><div class="rang entre"><small>Courant</small><small>Max</small></div><div class="bar"><i style="width:${s.dd?100*s.ddC/s.dd:0}%;background:var(--perte)"></i></div>`)+
+    cel("Performance","Profit factor = gains / pertes. Espérance = résultat moyen par trade.",`<div class="rang entre"><div><b class="big m">${s.pf===null?"-":nf(s.pf)}</b><small>Profit factor</small></div><div style="text-align:right"><b class="big m ${cl(s.esp)}">${nf(s.esp)}${u}</b><small>Espérance</small></div></div><div class="rang entre"><b class="g">${sg(gm)}${nf(gm)}${u}</b><b class="p">${nf(pm)}${u}</b></div><div class="bar" style="background:var(--perte)"><i style="width:${gm-pm?100*gm/(gm-pm):0}%;background:var(--gain)"></i></div>`)+
+    cel("Fréquence","Nombre de trades par jour, semaine et mois (moyenne et maximum)",grille([["","<small>Moy</small>","<small>Max</small>"],["<b>Par jour</b>",`<b>${jm}</b>`,`<b>${jx}</b>`],["<b>Par semaine</b>",`<b>${sm}</b>`,`<b>${sx}</b>`],["<b>Par mois</b>",`<b>${mm}</b>`,`<b>${mx}</b>`]]))+
+    cel("Séries","Suites de trades gagnants ou perdants d'affilée",grille([["","<small>Gagn.</small>","<small>Perd.</small>"],["<b>Max</b>",`<b class="g">${s.mG}</b>`,`<b class="p">${s.mP}</b>`],["<b>Moy</b>",`<b class="g">${series(1)}</b>`,`<b class="p">${series(-1)}</b>`],["<b>Drawdown</b>","",`<b class="p">${ddMoyen?"-":""}${nf(ddMoyen)}${u}</b>`]]));
+}
 function rendre(){
   const liste=tout(), s=stats(liste), flux=compte==="reel"?mouvements.reduce((a,m)=>a+m.montant,0):0;
-  $("vide").hidden=liste.length>0;$("bExport").hidden=!(downloads&&trades.size);
+  $("ptlSous").textContent=`${NOMS_COMPTE[compte]}${exemple?" · exemple fictif":""} · ${liste.length} trades`;$("vide").hidden=liste.length>0;$("bExport").hidden=!(downloads&&trades.size);
   const U=unite==="R"?" R":" %";
   const freq=cle=>{const m={};for(const t of liste){const k=cle(t);m[k]=(m[k]||0)+1}const v=Object.values(m);return [v.length?nf(liste.length/v.length,1):"0",v.length?Math.max(...v):0]};
   const series=signe=>{const l=[];let n=0;for(const t of liste){const r=R(t);if(Math.abs(r)>reglages.be&&Math.sign(r)===signe)n++;else if(Math.abs(r)>reglages.be&&n){l.push(n);n=0}}if(n)l.push(n);return l.length?nf(l.reduce((a,b)=>a+b)/l.length,1):"0"};
@@ -308,15 +479,21 @@ function rendre(){
   const grille=l=>`<table class="mini">${l.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
   const capitalTotal=capital()+s.net+(exemple?0:flux);
   const [jm,jx]=freq(t=>t.date.slice(0,10)),[sm,sx]=freq(t=>jour(lundi(new Date(t.date)))),[mm,mx]=freq(t=>t.date.slice(0,7));
-  $("kpis").innerHTML=
-    carte("Capital",`<b class="grand">${esc(argent(capitalTotal))}</b>${mini(s.courbe)}<div class="rang entre"><span class="${cl(s.net)}">${s.net>0?"+":""}${esc(argent(s.net))}</span><span class="${cl(s.tot)}">${fmt(s.tot)}</span></div><small>${s.n} positions</small>`)+
-    carte("Taux de réussite",`<svg viewBox="0 0 120 66" style="max-width:170px;margin:auto" role="img" aria-label="Taux de réussite">${arc(0,100,"var(--ligne)")}${arc(0,pg,"var(--gain)")}${arc(pg,pb,"var(--doux)")}${arc(pg+pb,nb?100-pg-pb:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,sans-serif;fill:var(--texte)">${s.taux===null?"-":nf(s.taux,0)+"%"}</text></svg><div class="rang entre"><span class="g">${s.g} G</span><span>${s.be} BE</span><span class="p">${s.p} P</span></div>`)+
-    carte("Drawdown",`<div class="rang entre"><b class="grand p">${nf(s.ddC)}${U}</b><b class="grand">${nf(s.dd)}${U}</b></div><div class="rang entre"><small>Courant</small><small>Max</small></div><div class="jauge"><i style="width:${s.dd?100*s.ddC/s.dd:0}%;background:var(--perte)"></i></div>`)+
-    carte("Performance",`<div class="rang entre"><div><b class="grand">${s.pf===null?"-":nf(s.pf)}</b><small>Profit factor</small></div><div><b class="grand ${cl(s.esp)}">${fmt(s.esp)}</b><small>Espérance</small></div></div><div class="rang entre"><span class="g">${fmt(gm)}</span><span class="p">${fmt(pm)}</span></div><div class="jauge" style="background:var(--perte)"><i style="width:${gm-pm?100*gm/(gm-pm):0}%;background:var(--gain)"></i></div>`)+
-    carte("Fréquence",grille([["","<small>Moy</small>","<small>Max</small>"],["Par jour",jm,jx],["Par semaine",sm,sx],["Par mois",mm,mx]]))+
-    carte("Trades",`<b class="grand">${nb} <small>trades au total</small></b><div class="rang entre"><span class="g">${s.g} gagnants</span><span class="p">${s.p} perdants</span></div><div class="rang entre"><span>${s.be} sortis à BE</span></div>`)+
-    carte("Extrêmes",grille([["Meilleur",`<b class="g">${liste.length?fmt(Math.max(...liste.map(V))):"-"}</b>`],["Pire",`<b class="p">${liste.length?fmt(Math.min(...liste.map(V))):"-"}</b>`],["R par trade",`<b class="${cl(liste.length?liste.reduce((a,t)=>a+R(t),0):0)}">${liste.length?nf(liste.reduce((a,t)=>a+R(t),0)/liste.length)+" R":"-"}</b>`]]))+
-    carte("Séries",grille([["","<small>Gagn.</small>","<small>Perd.</small>"],["Max",`<b class="g">${s.mG}</b>`,`<b class="p">${s.mP}</b>`],["Moy",series(1),series(-1)],["Drawdown moyen","",`<span class="p">${nf(ddMoyen)}${U}</span>`]]));
+  const u=unite==="R"?"R":"%",sg=v=>v>0?"+":"",SYM={USD:"$",EUR:"€",XOF:"F"}[reglages.devise]||reglages.devise;
+  const court=v=>Math.abs(v)>=1e5?nf(v/1e3,1)+"k "+SYM:nf(v,reglages.devise==="XOF"?0:2)+" "+SYM;
+  const cel=(t,info,c)=>`<div class="sc"><h3>${t}<i class="inf" title="${esc(info)}">i</i></h3>${c}</div>`;
+  const cap=capitalTotal;
+  $("kpis").innerHTML=bandeau(liste);
+  {const ym=jour(moisCal).slice(0,7),lm=liste.filter(t=>t.date.slice(0,7)===ym),sm2=stats(lm),rs=lm.map(R),pcs=lm.map(t=>100*t.profit/capital()),RR=rs.reduce((a,b)=>a+b,0),PC=pcs.reduce((a,b)=>a+b,0);
+   const ic=d=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
+   const mc=(i,t,c)=>`<div class="mc">${ic(i)}<div><small>${t}</small>${c}</div></div>`,tir="<b>—</b>";
+   $("mCards").innerHTML=
+    mc('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',"Trades",`<b>${lm.length}</b>`)+
+    mc('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',"Ratio",`<b class="${cl(RR)}">${nf(RR)}R</b><em>${esc(argent(sm2.net))}</em>`)+
+    mc('<path d="M19 5L5 19M7 7h.01M17 17h.01"/>',"Pourcentage",`<b class="${cl(PC)}">${nf(PC)}%</b>`)+
+    mc('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',"Win rate",`<b>${sm2.taux===null?"0%":nf(sm2.taux,0)+"%"}</b>`)+
+    mc('<path d="M12 19V5M5 12l7-7 7 7"/>',"Meilleur",lm.length?`<b class="g">+${nf(Math.max(...rs))}R</b>`:tir)+
+    mc('<path d="M12 5v14M19 12l-7 7-7-7"/>',"Pire",lm.length?`<b class="p">${nf(Math.min(...rs))}R</b>`:tir)}
   const now=new Date(), pertes=l=>l.filter(t=>R(t)<-reglages.be).length;
   const j=pertes(liste.filter(t=>t.date.slice(0,10)===jour(now))), w=pertes(liste.filter(t=>t.date.slice(0,10)>=jour(lundi(now))&&t.date.slice(0,10)<=jour(now))), m=pertes(liste.filter(t=>t.date.slice(0,7)===jour(now).slice(0,7)));
   const lim=(n,v,max)=>`${n} <b class="${v>=max?"p":""}">${v}/${max}</b>${v>=max?" (limite atteinte)":""}`;
@@ -331,26 +508,21 @@ function rendre(){
   $("netAn").innerHTML=`<b class="grand ${cl(somme(an))}">${fmt(somme(an))}</b> <small>Résultat net de l'année</small>`;
   $("barres").innerHTML=barres(Array.from({length:12},(_,i)=>somme(an.filter(t=>+t.date.slice(5,7)===i+1))));
   $("titreMois").textContent=moisCal.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-  let h=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim","Sem."].map(x=>`<div class="tete">${x}</div>`).join("");
+  let h=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche","Sem."].map(x=>`<div class="tete">${x}</div>`).join("");
   const d=lundi(moisCal), fin=new Date(moisCal.getFullYear(),moisCal.getMonth()+1,0);
   while(d<=fin){let semaine=[];
-    for(let i=0;i<7;i++){const l=liste.filter(t=>t.date.slice(0,10)===jour(d));semaine.push(...l);
-      h+=`<div class="${d.getMonth()!==moisCal.getMonth()?"hors":""}">${d.getDate()}${l.length?`<b class="${cl(somme(l))}">${fmt(somme(l))}</b>${l.length} tr.`:""}</div>`;d.setDate(d.getDate()+1)}
-    h+=`<div>${semaine.length?`<b class="${cl(somme(semaine))}">${fmt(somme(semaine))}</b>`:"-"}</div>`}
+    for(let i=0;i<7;i++){const l=liste.filter(t=>t.date.slice(0,10)===jour(d));semaine.push(...l);const v=somme(l);
+      h+=`<div class="${d.getMonth()!==moisCal.getMonth()?"hors ":""}${l.length?(v>0?"cg":v<0?"cp":""):""}"><span class="jn">${d.getDate()}</span>${l.length?`<span class="vv ${cl(v)}">${fmt(v)}</span><span class="nb">${l.length} trade${l.length>1?"s":""}</span>`:""}</div>`;d.setDate(d.getDate()+1)}
+    h+=`<div class="sem ${semaine.length?(somme(semaine)>0?"cg":somme(semaine)<0?"cp":""):""}">${semaine.length?`<b class="${cl(somme(semaine))}">${fmt(somme(semaine))}</b>`:"-"}</div>`}
   $("cal").innerHTML=h;
-  $("liste").innerHTML=liste.length?lignes(triee(liste).slice(0,limite)):"<small>Aucun trade pour le moment.</small>";
+  const lf=resFiltre?liste.filter(t=>resDe(t)===resFiltre):liste;
+  for(const b of $("fResBar").children)b.setAttribute("aria-pressed",b.dataset.r===resFiltre);
+  $("liste").innerHTML=lf.length?lignes(triee(lf).slice(0,limite)):"<small>Aucun trade à afficher.</small>";
   $("titreTrades").textContent=`Trades (${liste.length} au total)`;
   $("bOrdre").textContent=ordreAsc?"Du plus ancien au plus récent":"Du plus récent au plus ancien";
-  $("bPlus").hidden=liste.length<=limite;
+  $("bPlus").hidden=lf.length<=limite;
   rendreSymboles(liste);rendreFiche();
-  const annees=new Set(liste.map(t=>t.date.slice(0,4)));
-  const pos=[...annees].filter(a=>liste.filter(t=>t.date.startsWith(a)).reduce((x,t)=>x+t.profit,0)>0).length;
-  const noms=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
-  $("analyses").innerHTML=liste.length?`<div class="note">Années positives : ${pos} sur ${annees.size}</div>`+
-    tableau("Par année",liste,t=>t.date.slice(0,4))+tableau("Par paire",liste,t=>cleSym(t.paire))+tableau("Par sens",liste,t=>t.sens)+
-    tableau("Par unité de temps",liste,t=>t.ut||"Non précisée")+tableau("Par jour de sortie",liste,t=>noms[new Date(t.date).getDay()],(a,b)=>(noms.indexOf(a)+6)%7-(noms.indexOf(b)+6)%7)+
-    tableau("Par stratégie",liste,t=>t.strategie||"Non précisée"):"<section><small>Ajoutez des trades pour voir les analyses.</small></section>";
-  $("erreurs").innerHTML=liste.length?tableau("Erreurs",liste,t=>t.erreur||"Aucune erreur notée"):"<section><small>Choisissez « Erreur commise » dans vos trades pour les suivre ici.</small></section>";
+  rendreAnalyses(liste);rendreErreurs(liste);rendrePlan(liste);
   rendreStats(liste);
   $("mouvs").innerHTML=mouvements.length?`<table><tr><th>Date</th><th>Montant</th><th></th></tr>`+mouvements.map((m,i)=>`<tr><td>${esc(m.date)}</td><td class="${cl(m.montant)}">${esc(argent(m.montant))}</td><td><button data-m="${i}">Supprimer</button></td></tr>`).join("")+"</table>":"<small>Aucun mouvement enregistré.</small>";
 }
@@ -366,11 +538,12 @@ function calcOpp(rates){
   const dates=Object.keys(rates).sort();if(dates.length<22)return null;
   const val=(d,c)=>c==="USD"?1:1/rates[d][c],last=dates[dates.length-1];
   const perf=n=>{const d0=dates[dates.length-1-n],x={};for(const c of DEV8)x[c]=Math.log(val(last,c)/val(d0,c));const m=DEV8.reduce((a,c)=>a+x[c],0)/8,o={};for(const c of DEV8)o[c]=x[c]-m;return o};
-  const p5=perf(5),p20=perf(20),raw={};for(const c of DEV8)raw[c]=.5*p5[c]+.5*p20[c];
+  const p5=perf(5),p20=perf(20),p1=perf(1),raw={};for(const c of DEV8)raw[c]=.5*p5[c]+.5*p20[c];
   const mx=Math.max(...DEV8.map(c=>Math.abs(raw[c])))||1,score={};for(const c of DEV8)score[c]=Math.max(0,Math.min(100,Math.round(50+50*raw[c]/mx)));
   const pct=o=>Object.fromEntries(DEV8.map(c=>[c,Math.round(o[c]*10000)/100]));
   const paires=PAIRES28.map(k=>({k,b:k.slice(0,3),q:k.slice(3),gap:score[k.slice(0,3)]-score[k.slice(3)]}));
-  return {date:last,maj:Date.now(),score,p5:pct(p5),p20:pct(p20),paires};
+  const pause=DEV8.filter(c=>Math.abs(p5[c])>=0.004&&Math.sign(p1[c])===-Math.sign(p5[c])&&Math.abs(p1[c])>=0.004);
+  return {date:last,maj:Date.now(),score,p5:pct(p5),p20:pct(p20),p1:pct(p1),pause,paires};
 }
 async function lireTaux(){
   const d=new Date(Date.now()-50*864e5).toISOString().slice(0,10),sy=DEV8.filter(c=>c!=="USD").join(",");
@@ -384,19 +557,33 @@ async function lireCalendrier(){
     return {maj:Date.now(),ev:j.filter(e=>e.impact==="High").map(e=>({t:e.title,c:e.country,d:e.date,f:e.forecast||"",p:e.previous||""}))}}catch(e){return null}
 }
 const fmtP=n=>(n>0?"+":"")+n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+const NOMD={USD:"Le dollar américain",EUR:"L'euro",GBP:"La livre sterling",AUD:"Le dollar australien",NZD:"Le dollar néo-zélandais",CAD:"Le dollar canadien",CHF:"Le franc suisse",JPY:"Le yen"};
+const enAttente=p=>{const ps=opp.pause||[];return ps.includes(p.b)||ps.includes(p.q)};
+function resumeOpp(){
+  const tri=DEV8.slice().sort((a,b)=>opp.score[b]-opp.score[a]),pa=opp.pause||[],haute=opp.paires.filter(p=>etoiles(Math.abs(p.gap))===3&&!enAttente(p));
+  const L=[];
+  L.push(`Les devises les plus fortes sont ${tri[0]} (${opp.score[tri[0]]}/100) et ${tri[1]} (${opp.score[tri[1]]}/100). Les plus faibles sont ${tri[7]} (${opp.score[tri[7]]}/100) et ${tri[6]} (${opp.score[tri[6]]}/100).`);
+  for(const c of pa)L.push(`${NOMD[c]} (${c}) est mis en pause : ${fmtP(opp.p1[c])} sur la dernière séance alors que la tendance sur 5 séances était de ${fmtP(opp.p5[c])}. Les paires qui s'appuient sur ${c} passent en attente.`);
+  L.push(haute.length?`Paires à haute probabilité : ${haute.map(p=>`${p.b}/${p.q} (${p.gap>0?"achat":"vente"})`).join(", ")}.`:"Aucune paire à haute probabilité pour le moment.");
+  return L;
+}
 function rendreOpp(){
   if(!opp){$("oDevises").innerHTML="";$("oListe").innerHTML="";$("oEtat").textContent=navigator.onLine?"Chargement des données…":"Pas de connexion internet : les opportunités se chargent dès que vous êtes en ligne.";}
   else{
     $("oEtat").textContent=`Taux du ${opp.date} · mis à jour le ${new Date(opp.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}${navigator.onLine?"":" (hors ligne : dernières données gardées)"}`;
     $("oDevises").innerHTML=DEV8.slice().sort((a,b)=>opp.score[b]-opp.score[a]).map(c=>`<div style="display:grid;grid-template-columns:48px 1fr 60px 78px;gap:8px;align-items:center;margin:5px 0"><b>${c}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[c]}%;height:100%;border-radius:6px;background:${opp.score[c]>=50?"var(--gain)":"var(--perte)"}"></div></div><span>${opp.score[c]}/100</span><small style="color:var(--doux)">${fmtP(opp.p5[c])} (5 j)</small></div>`).join("");
+    $("oResume").innerHTML=resumeOpp().map(t=>`<p style="margin:6px 0">${esc(t)}</p>`).join("");
+    $("oMail").href="mailto:?subject="+encodeURIComponent("Diapolo FX · Macroéconomie du "+opp.date)+"&body="+encodeURIComponent(resumeOpp().join("\n\n")+"\n\n(Résumé calculé par Diapolo FX à partir des taux de change. Ce n'est pas un conseil financier.)");
     const nv=[[3,"Haute probabilité"],[2,"Probabilité moyenne"],[1,"Faible probabilité"]];
     $("oListe").innerHTML=nv.map(([n,nom])=>{
-      const l=opp.paires.filter(p=>etoiles(Math.abs(p.gap))===n).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));if(!l.length)return "";
+      const l=opp.paires.filter(p=>etoiles(Math.abs(p.gap))===n&&!enAttente(p)).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));if(!l.length)return "";
       return `<section><h2>${esc(nom)} <span style="color:var(--accent)">${"★".repeat(n)}</span> <small style="color:var(--doux)">· ${l.length} paire${l.length>1?"s":""}</small></h2>`+l.map(p=>{
         const fort=p.gap>0?p.b:p.q,faible=p.gap>0?p.q:p.b,achat=p.gap>0;
         return `<div class="note" style="margin:8px 0;border-left:4px solid ${achat?"var(--gain)":"var(--perte)"};padding-left:10px"><div class="rang entre"><b style="font-size:1.1em">${esc(p.b)}/${esc(p.q)}</b><span class="${achat?"gain":"perte"}">${achat?"Plutôt à l'achat":"Plutôt à la vente"}</span></div>
         <div style="color:var(--doux)">Devise forte : <b>${fort}</b> (${opp.score[fort]}/100) · Devise faible : <b>${faible}</b> (${opp.score[faible]}/100)</div>
         <div>Écart de ${Math.abs(p.gap)} points. Sur 5 séances : ${fort} ${fmtP(opp.p5[fort])}, ${faible} ${fmtP(opp.p5[faible])} · sur 20 séances : ${fort} ${fmtP(opp.p20[fort])}, ${faible} ${fmtP(opp.p20[faible])} (par rapport à l'ensemble des devises).</div></div>`}).join("")+`</section>`}).join("")||`<section>Aucune paire avec un écart net aujourd'hui.</section>`;
+    const att=opp.paires.filter(p=>etoiles(Math.abs(p.gap))>0&&enAttente(p));
+    if(att.length)$("oListe").innerHTML+=`<section><h2>En attente <small style="color:var(--doux)">· ${att.length} paire${att.length>1?"s":""}</small></h2><small style="color:var(--doux)">Une des devises vient de reculer fortement contre sa tendance : on attend que ça se calme.</small>`+att.map(p=>`<div class="rang entre" style="margin:6px 0"><b>${esc(p.b)}/${esc(p.q)}</b><span style="color:var(--doux)">${p.gap>0?"achat":"vente"} en pause</span></div>`).join("")+`</section>`;
   }
   if(cal&&cal.ev){
     const now=Date.now(),l=cal.ev.filter(e=>new Date(e.d).getTime()>now-36e5).sort((a,b)=>new Date(a.d)-new Date(b.d));
@@ -409,7 +596,8 @@ function notifier(titre,corps){
   try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icone-192.png"})).catch(()=>new Notification(titre,{body:corps}))}else new Notification(titre,{body:corps})}catch(e){}
 }
 function alertes(){
-  if(!opp)return;
+  if(!opp||!reglages.macro)return;
+  {const pv=lsGet("diapolo_pause",null),pa=opp.pause||[];if(pv)for(const c of pa)if(!pv.includes(c))notifier("Macroéconomie",`${NOMD[c]} (${c}) vient d'être mis en pause : les paires qui s'appuient dessus passent en attente.`);lsSet("diapolo_pause",pa)}
   const act=new Set(opp.paires.filter(p=>etoiles(Math.abs(p.gap))===3).map(p=>p.k+(p.gap>0?"+":"-"))),vus=lsGet("diapolo_vus",null);
   if(vus)for(const k of act)if(!vus.includes(k))notifier("Nouvelle opportunité",`${k.slice(0,3)}/${k.slice(3,6)} : plutôt à ${k.endsWith("+")?"l'achat":"la vente"} (haute probabilité)`);
   lsSet("diapolo_vus",[...act]);
@@ -421,7 +609,7 @@ async function majOpp(force){
   if(oEnCours)return;oEnCours=true;
   try{
     if(navigator.onLine){
-      if(force||!opp||Date.now()-opp.maj>36e5){const r=await lireTaux();if(r){const o=calcOpp(r);if(o){opp=o;lsSet("diapolo_opp",o)}}}
+      if(force||!opp||!opp.p1||Date.now()-opp.maj>36e5){const r=await lireTaux();if(r){const o=calcOpp(r);if(o){opp=o;lsSet("diapolo_opp",o)}}}
       if(force||!cal||Date.now()-cal.maj>6e5){const c=await lireCalendrier();if(c){cal=c;lsSet("diapolo_cal",c)}}
     }
     alertes();
@@ -431,7 +619,7 @@ async function majOpp(force){
 $("oMaj").onclick=()=>{$("oEtat").textContent="Actualisation…";majOpp(true)};
 $("oNotif").onclick=async()=>{if(!("Notification" in window)){dire("Les notifications ne sont pas disponibles sur cet appareil.");return}
   const r=await Notification.requestPermission();dire(r==="granted"?"Notifications activées. Elles arrivent quand le journal est ouvert.":"Notifications refusées.");rendreOpp()};
-setInterval(()=>{if(document.visibilityState==="visible"&&!lecture)majOpp(false)},6e5);
+setInterval(()=>{if(document.visibilityState==="visible"&&!lecture&&reglages.macro)majOpp(false)},6e5);
 window.addEventListener("online",()=>majOpp(false));
 
 /* ---- Calculateur de lot ---- */
@@ -446,23 +634,31 @@ function infoPaire(p){
   return {k,base,quote,contrat,taux}
 }
 let cDernier="";
+const pipDe=i=>i.k==="XAUUSD"?0.1:i.k==="XAGUSD"?0.01:i.quote==="JPY"&&i.base?0.01:i.base?0.0001:1;
+function majPaire(){const i=infoPaire($("cPaire").value);if(i.k!==cDernier){cDernier=i.k;$("cContrat").value=i.contrat;$("cPip").value=pipDe(i)}return i}
 function calculer(){
-  const i=infoPaire($("cPaire").value);
-  if(i.k!==cDernier){cDernier=i.k;$("cContrat").value=i.contrat}
+  const i=majPaire(),pip=pipDe(i);
   $("cLTaux").hidden=!i.taux;if(i.taux)$("cNomTaux").textContent=i.taux.nom+" (pour convertir en dollars)";
-  const cap=+$("cCompte").value,e=+$("cEntree").value,st=+$("cStop").value,r=+$("cRisque").value,ct=+$("cContrat").value,tx=+$("cTaux").value;
-  const sortie=(h,n)=>{$("cRes").innerHTML=h;$("cNote").textContent=n||""};
-  if(!(cap>0&&e>0&&st>0&&r>0&&ct>0)){sortie("","Remplissez le compte, les prix d'entrée et de stop, et le risque.");return}
-  const dist=Math.abs(e-st);if(!(dist>0)){sortie("","Le prix du stop doit être différent du prix d'entrée.");return}
+  const cap=+$("cCompte").value,e=+$("cEntree").value,st=+$("cStop").value,r=+$("cRisque").value,ct=+$("cContrat").value,tx=+$("cTaux").value,ps=+$("cPip").value||pip;
+  let pips=+$("cPips").value;if(!(pips>0)&&e>0&&st>0&&e!==st){pips=Math.round(Math.abs(e-st)/ps*10)/10;$("cPips").value=pips}
+  const sortie=(h,n)=>{$("cRes").innerHTML=h;$("cNote").textContent=n||"";$("cTaille").value=""};
+  const mode=$("cMode").value;
+  if(!(cap>0&&pips>0&&r>0&&ct>0&&ps>0)){sortie("","Remplissez la taille du compte, le stop loss en pips et le ratio de risque.");return}
   let conv=1;
-  if(i.quote!=="USD"){if(i.base==="USD")conv=1/e;else{if(!(tx>0)){sortie("","Indiquez le prix actuel demandé ci-dessus pour convertir en dollars.");return}conv=i.taux.inverse?1/tx:tx}}
-  const risque=cap*r/100,parLot=ct*dist*conv,lots=risque/parLot,arrondi=Math.floor(lots*100+1e-9)/100;
+  if(i.quote!=="USD"){if(i.base==="USD"){if(!(e>0)){sortie("","Indiquez le prix actuel de la paire dans les réglages avancés pour convertir en dollars.");return}conv=1/e}else{if(!(tx>0)){sortie("","Indiquez le prix demandé dans les réglages avancés pour convertir en dollars.");return}conv=i.taux?(i.taux.inverse?1/tx:tx):1}}
+  const risque=mode==="pct"?cap*r/100:r,valPip=ct*ps*conv,lots=risque/(pips*valPip),arrondi=Math.floor(lots*100+1e-9)/100;
   const f=(n,d)=>n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
-  sortie(`<div class="kpi"><small>Risque</small><b>${f(risque,2)} $</b></div><div class="kpi"><small>Taille du trade</small><b>${f(arrondi,2)} lot</b></div><div class="kpi"><small>Lot exact</small><b>${f(lots,3)}</b></div><div class="kpi"><small>Perte réelle au stop</small><b>${f(arrondi*parLot,2)} $</b></div>`,
-    `Distance du stop : ${f(dist,5).replace(/0+$/,"").replace(/,$/,"")} en prix. Le lot est arrondi vers le bas (0,01) pour ne pas dépasser le risque.`);
+  $("cTaille").value=$("cUnite").value==="lots"?f(arrondi,2):f(Math.round(arrondi*ct),0);
+  $("cRes").innerHTML=`<div class="kpi"><small>Risque</small><b>${f(risque,2)} $</b></div><div class="kpi"><small>Taille du trade</small><b>${f(arrondi,2)} lot</b></div><div class="kpi"><small>Valeur d'un pip (1 lot)</small><b>${f(valPip,2)} $</b></div><div class="kpi"><small>Perte réelle au stop</small><b>${f(arrondi*pips*valPip,2)} $</b></div>`;
+  $("cNote").textContent=`Stop de ${f(pips,1)} pips (1 pip = ${f(ps,4).replace(/0+$/,"").replace(/,$/,"")} en prix). Lot exact : ${f(lots,3)}, arrondi vers le bas (0,01) pour ne pas dépasser le risque.`;
 }
-$("fCalc").oninput=calculer;
-$("cChips").onclick=e=>{const b=e.target.closest("button");if(b){$("cRisque").value=b.dataset.rp;calculer()}};
+$("cCalculer").onclick=calculer;
+$("fCalc").onkeydown=e=>{if(e.key==="Enter")calculer()};
+$("cPaire").oninput=majPaire;
+$("cStop").oninput=$("cEntree").oninput=()=>{const i=majPaire(),ps=+$("cPip").value||pipDe(i),e=+$("cEntree").value,st=+$("cStop").value;if(e>0&&st>0&&e!==st)$("cPips").value=Math.round(Math.abs(e-st)/ps*10)/10};
+$("cUnite").onchange=()=>{if($("cTaille").value)calculer()};
+$("cEffacer").onclick=()=>{for(const x of ["cPaire","cCompte","cPips","cEntree","cStop","cTaux","cTaille"])$(x).value="";$("cRisque").value=1;$("cMode").value="pct";$("cUnite").value="lots";$("cPip").value="";$("cContrat").value="";cDernier="";$("cRes").innerHTML="";$("cNote").textContent="";$("cLTaux").hidden=true};
+$("cChips").onclick=e=>{const b=e.target.closest("button");if(b){$("cMode").value="pct";$("cRisque").value=b.dataset.rp}};
 
 /* ---- Symboles ---- */
 let symSel="";
@@ -487,51 +683,161 @@ function rendreSymboles(liste){
 }
 $("symBoutons").onclick=e=>{const b=e.target.closest("button");if(!b)return;symSel=symSel===b.dataset.sym?"":b.dataset.sym;rendre()};
 $("symDetail").onclick=e=>$("liste").onclick(e);
+$("erreurs").onclick=e=>{if(e.target.id==="errPlus"){errLim+=10;rendre();return}const r=e.target.closest("tr[data-fiche]");if(r)ouvrirFiche(r.dataset.fiche)};
+
+/* ---- Filtres communs (Analyses, Stats) ---- */
+let flt={per:"Tout",sym:"",strat:"",sens:"",adv:false};
+const filtrer=l=>{const now=new Date();let d="";if(flt.per==="YTD")d=now.getFullYear()+"-01-01";else if(flt.per!=="Tout"){const x=new Date(now);x.setMonth(x.getMonth()-{"1M":1,"3M":3,"6M":6,"1A":12}[flt.per]);d=jour(x)}
+  return l.filter(t=>t.date>=d&&(!flt.sym||cleSym(t.paire)===flt.sym)&&(!flt.strat||t.strategie===flt.strat)&&(!flt.sens||t.sens===flt.sens))};
+function barreFiltres(liste){
+  const syms=[...new Set(liste.map(t=>cleSym(t.paire)))].sort(),o=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+  return `<div class="fbar"><div class="rang"><label class="fb">📅 Période<select data-flt="per">${o([["Tout","Tout"],["1M","1 mois"],["3M","3 mois"],["6M","6 mois"],["1A","1 an"],["YTD","Cette année"]],flt.per)}</select></label><label class="fb">Symboles<select data-flt="sym"><option value="">Tous</option>${o(syms.map(x=>[x,x]),flt.sym)}</select></label></div><button data-fadv="1" aria-pressed="${flt.adv}">☰ Filtres avancés</button></div>`+
+  (flt.adv?`<div class="fbar adv"><label class="fb">Stratégie<select data-flt="strat"><option value="">Toutes</option>${o(perso.strategies.map(x=>[x,x]),flt.strat)}</select></label><label class="fb">Direction<select data-flt="sens">${o([["","Toutes"],["achat","Achat"],["vente","Vente"]],flt.sens)}</select></label></div>`:"");
+}
+document.addEventListener("change",e=>{const z=e.target.closest("[data-flt]");if(z){flt[z.dataset.flt]=z.value;rendre()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-fadv]")){flt.adv=!flt.adv;rendre()}});
+
+/* ---- Analyses ---- */
+let hmTab="sym";
+const JJ=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MM=["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+const dOuv=t=>new Date(t.debut||t.date);
+const DIM={
+  sym:{n:"Symbole",k:t=>cleSym(t.paire)},
+  jour:{n:"Jour",k:t=>JJ[(dOuv(t).getDay()+6)%7],o:JJ},
+  heure:{n:"Heure",k:t=>{const h=dOuv(t).getHours(),b=Math.floor(h/3)*3;return String(b).padStart(2,"0")+"-"+String(b+3).padStart(2,"0")+"h"},o:Array.from({length:8},(_,i)=>String(i*3).padStart(2,"0")+"-"+String(i*3+3).padStart(2,"0")+"h")},
+  duree:{n:"Durée",k:t=>{if(!t.debut)return null;const m=(new Date(t.date)-new Date(t.debut))/60000;return m<5?"<5m":m<60?"5m-1h":m<240?"1h-4h":m<1440?"4h-1d":">1d"},o:["<5m","5m-1h","1h-4h","4h-1d",">1d"]},
+  annee:{n:"Année",k:t=>t.date.slice(0,4)},
+  mois:{n:"Mois",k:t=>MM[+t.date.slice(5,7)-1],o:MM}
+};
+function matrice(liste,r,c){
+  const R_=DIM[r],C_=DIM[c],m=new Map(),rows=new Map(),cols=new Set();
+  for(const t of liste){const a=R_.k(t),b=C_.k(t);if(a==null||b==null)continue;rows.set(a,(rows.get(a)||0)+1);cols.add(b);const k=a+"\u0001"+b;if(!m.has(k))m.set(k,[]);m.get(k).push(t)}
+  const ordre=(D,set)=>D.o?D.o.filter(x=>set.includes(x)):set.sort();
+  const rl=R_.o?R_.o.filter(x=>rows.has(x)):[...rows.keys()].sort((a,b)=>rows.get(b)-rows.get(a)||a.localeCompare(b)).slice(0,30),cl_=ordre(C_,[...cols]);
+  if(!rl.length)return "<small>Pas assez de données (les dates d'ouverture sont nécessaires pour les durées).</small>";
+  const val=new Map();let mx=0;for(const [k,l] of m){const v=somme(l);val.set(k,v);mx=Math.max(mx,Math.abs(v))}
+  return `<table class="hm"><tr><th></th>${cl_.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>`+rl.map(a=>`<tr><td>${esc(a)}</td>${cl_.map(b=>{const v=val.get(a+"\u0001"+b);if(v===undefined)return "<td></td>";const al=(.18+.62*Math.abs(v)/(mx||1)).toFixed(2);return `<td style="background:${v>0?`rgba(79,214,160,${al})`:v<0?`rgba(255,141,141,${al})`:"var(--creux)"};color:${Math.abs(v)/(mx||1)>.45?"#fff":"var(--texte)"}" title="${m.get(a+"\u0001"+b).length} trade(s)">${nf(v,1).replace(/,0$/,"")}</td>`}).join("")}</tr>`).join("")+"</table>";
+}
+const HM={sym:[["sym","jour"],["sym","duree"]],jours:[["jour","heure"],["jour","duree"]],heures:[["sym","heure"],["jour","heure"]],durees:[["sym","duree"],["heure","duree"]],annees:[["sym","annee"],["mois","annee"]]};
+function rendreAnalyses(liste){
+  const l=filtrer(liste);let h=barreFiltres(liste);
+  if(!liste.length){$("analyses").innerHTML="<section><small>Ajoutez des trades pour voir les analyses.</small></section>";return}
+  const an=l.filter(t=>t.date.startsWith(String(annee)));
+  const paires=hmTab==="tout"?[...new Set(Object.values(HM).flat().map(x=>x.join("|")))].map(x=>x.split("|")):HM[hmTab];
+  h+=`<div class="strip">${bandeau(l)}</div>
+  <div class="deux"><section><h2>Comparaison des courbes d'équité</h2>${l.length?courbe(l,"dgA"):"<small>Aucun trade pour ces filtres.</small>"}</section>
+  <section><div class="rang entre"><h2>Performance ${annee}</h2><div class="rang"><button data-an="-1" aria-label="Année précédente">‹</button><button data-an="1" aria-label="Année suivante">›</button></div></div><div><b class="grand ${cl(somme(an))}">${fmt(somme(an))}</b> <small>Résultat net de l'année</small></div>${barres(Array.from({length:12},(_,i)=>somme(an.filter(t=>+t.date.slice(5,7)===i+1))))}</section></div>
+  <section><div class="rang entre"><h2>Cartes de chaleur du ratio cumulé</h2><div class="leg">Pertes <i style="background:linear-gradient(90deg,rgba(255,141,141,.8),rgba(255,141,141,.2))"></i><i style="background:linear-gradient(90deg,rgba(79,214,160,.2),rgba(79,214,160,.8))"></i> Gains</div></div>
+  <div class="pills">${[["sym","Symboles"],["jours","Jours"],["heures","Heures"],["durees","Durées"],["annees","Années"],["tout","Tout"]].map(([k,n])=>`<button data-hm="${k}" aria-pressed="${k===hmTab}">${n}</button>`).join("")}</div>
+  <div class="mxs">${paires.map(([a,b])=>`<div class="sub"><h3>${DIM[a].n} × ${DIM[b].n}</h3>${matrice(l,a,b)}</div>`).join("")}</div></section>
+  <h2 style="margin-top:6px">Tableaux détaillés</h2>`;
+  const annees=new Set(l.map(t=>t.date.slice(0,4))),pos=[...annees].filter(a=>l.filter(t=>t.date.startsWith(a)).reduce((x,t)=>x+t.profit,0)>0).length;
+  const noms=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+  h+=`<div class="note">Années positives : ${pos} sur ${annees.size}</div>`+tableau("Par année",l,t=>t.date.slice(0,4))+tableau("Par paire",l,t=>cleSym(t.paire))+tableau("Par sens",l,t=>t.sens)+tableau("Par unité de temps",l,t=>t.ut||"Non précisée")+tableau("Par jour de sortie",l,t=>noms[new Date(t.date).getDay()],(a,b)=>(noms.indexOf(a)+6)%7-(noms.indexOf(b)+6)%7)+tableau("Par stratégie",l,t=>t.strategie||"Non précisée");
+  $("analyses").innerHTML=h;
+}
+$("analyses").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.hm){hmTab=b.dataset.hm;rendre()}else if(b.dataset.an){annee+=+b.dataset.an;rendre()}};
+
+/* ---- Plan de trading ---- */
+let planTab="risque";
+const PLAN0={lj:0,ls:0,lm:0,rmax:1,interdits:"",h1:"",h2:"",mois:[],texte:"",j:1,s:4,m:12,v:2};
+const perteSur=(liste,t,debutP)=>liste.filter(x=>x.id!==t.id&&x.date<t.date&&x.date>=debutP).reduce((a,x)=>a+Math.min(0,x.profit),0);
+function violations(liste){
+  const P={...PLAN0,...plan},inter=P.interdits.split(/[,;\s]+/).map(x=>cleSym(x)).filter(x=>x!=="?"&&x),out=[];
+  for(const t of liste){
+    const v=[],d=new Date(t.debut||t.date),jr=t.date.slice(0,10);
+    if((P.lj&&perteSur(liste,t,jr)<=-P.lj)||(P.ls&&perteSur(liste,t,jour(lundi(new Date(t.date))))<=-P.ls)||(P.lm&&perteSur(liste,t,t.date.slice(0,7)+"-01")<=-P.lm))v.push(0);
+    const rp=t.rpct||(t.risque&&capital()?100*t.risque/capital():0);if(P.rmax&&rp>P.rmax+.001)v.push(1);
+    if(inter.includes(cleSym(t.paire)))v.push(2);
+    if(P.h1&&P.h2){const m=d.getHours()*60+d.getMinutes(),a=+P.h1.slice(0,2)*60+ +P.h1.slice(3),b=+P.h2.slice(0,2)*60+ +P.h2.slice(3);if(a<=b?(m<a||m>b):(m<a&&m>b))v.push(3)}
+    if((P.mois||[]).includes(new Date(t.date).getMonth()))v.push(5);
+    out.push({t,v});
+  }
+  return out;
+}
+const REGLES=["Limite dépassée","Risque max","Symbole interdit","Hors horaire","News économiques","Mois interdit"];
+function rendrePlan(liste){
+  const P={...PLAN0,...plan},vs=violations(liste),n=liste.length,bad=vs.filter(x=>x.v.length),taux=n?100*(n-bad.length)/n:100;
+  const cnt=REGLES.map((_,i)=>vs.filter(x=>x.v.includes(i)).length);
+  const C=2*Math.PI*58,now=new Date();
+  const now2=jour(now),perte=d=>Math.abs(Math.min(0,liste.filter(t=>t.date>=d).reduce((a,t)=>a+Math.min(0,t.profit),0)));
+  const pj=perte(now2),ps=perte(jour(lundi(now))),pm=perte(now2.slice(0,7)+"-01");
+  const sy=reglages.devise,tab=planTab,show=k=>tab==="tout"||tab===k;
+  const lim=(k,t,lab,cur)=>`<div><label>${lab}<span class="suf"><input type="number" min="0" step="any" data-pl="${k}" value="${P[k]||""}" placeholder="—"><i>${esc(sy)}</i></span></label><div class="jauge" style="margin-top:8px"><i style="width:${P[k]?Math.min(100,100*cur/P[k]):0}%;background:var(--perte)"></i></div><small>perte : ${cur?esc(nf(cur)):"—"}</small></div>`;
+  let cartes="";
+  if(show("risque"))cartes+=`<div class="rc"><h3><span class="ic">🛡</span>Limites de perte</h3><div class="lim">${lim("lj",0,"Journalière",pj)}${lim("ls",0,"Hebdomadaire",ps)}${lim("lm",0,"Mensuelle",pm)}</div></div>
+   <div class="rc"><h3><span class="ic">●</span>Risque max par trade</h3><label>% de la base de risque<span class="suf" style="max-width:130px"><input type="number" min="0" max="4" step="0.1" data-pl="rmax" value="${P.rmax}"><i>%</i></span></label><div class="piste"></div><input class="curs" type="range" min="0" max="4" step="0.1" value="${P.rmax}" data-plr="1" aria-label="Risque max par trade"><div class="rang entre"><small>0%</small><small>1%</small><small>2%</small><small>3%</small><small>4%</small></div><small>Pourcentage de la base de risque accepté par trade à l'ouverture.<br>Base : Capital investi</small></div>
+   <div class="rc"><h3><span class="ic">#</span>Stop loss max (nombre)</h3><div class="lim"><div><label>Par jour<input type="number" min="1" data-pl="j" value="${P.j}"></label></div><div><label>Par semaine<input type="number" min="1" data-pl="s" value="${P.s}"></label></div><div><label>Par mois<input type="number" min="1" data-pl="m" value="${P.m}"></label></div></div></div>`;
+  if(show("marches"))cartes+=`<div class="rc"><h3><span class="ic">📊</span>Symboles interdits</h3><label>Symboles séparés par une virgule (ex. XAUUSD, GBPJPY)<input data-pl="interdits" value="${esc(P.interdits)}" placeholder="Aucun"></label></div>`;
+  if(show("horaires"))cartes+=`<div class="rc"><h3><span class="ic">🕒</span>Plage horaire autorisée</h3><div class="lim" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>De<input type="time" data-pl="h1" value="${esc(P.h1)}"></label></div><div><label>À<input type="time" data-pl="h2" value="${esc(P.h2)}"></label></div></div><small>Heure d'ouverture du trade. Laissez vide pour ne pas limiter.</small></div>`;
+  if(show("calendrier"))cartes+=`<div class="rc"><h3><span class="ic">📅</span>Mois interdits</h3><div class="chips">${MM.map((m,i)=>`<button data-pm="${i}" aria-pressed="${(P.mois||[]).includes(i)}">${m}</button>`).join("")}</div><small>Les news économiques ne sont pas suivies automatiquement : elles restent à 0.</small></div>`;
+  if(show("notes"))cartes+=`<div class="rc" style="grid-column:1/-1"><h3><span class="ic">✎</span>Notes : mes règles</h3><textarea data-pl="texte" maxlength="30000" style="min-height:200px">${esc(P.texte)}</textarea></div>`;
+  $("planVue").innerHTML=`<div class="pl3"><div style="text-align:center"><h2>Taux de respect</h2><svg class="ring" viewBox="0 0 140 140" role="img" aria-label="Taux de respect"><circle cx="70" cy="70" r="58" fill="none" stroke="var(--haut)" stroke-width="9"/><circle cx="70" cy="70" r="58" fill="none" stroke="var(--gain)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*taux/100} ${C}" transform="rotate(-90 70 70)"/><text x="70" y="79" text-anchor="middle" style="font:700 28px Sora,sans-serif;fill:var(--texte)">${nf(taux,0)}%</text></svg><small>${n-bad.length} trades conformes sur ${n}</small></div>
+  <div><h2>Détail par règle <small style="font-weight:400;font-size:12px">${bad.length} violation${bad.length>1?"s":""} sur ${n} trades</small></h2>${REGLES.map((r,i)=>`<div class="rg"><span>${r}</span><i><u style="width:${n?100*cnt[i]/n:0}%"></u></i><b>${cnt[i]}×</b></div>`).join("")}</div>
+  <div><h2>Violations récentes</h2>${bad.length?bad.slice(-6).reverse().map(x=>`<div style="margin:6px 0"><b>${esc(x.t.paire)}</b> <small>${esc(x.t.date.slice(0,10).split("-").reverse().join("/"))}</small><br>${x.v.map(i=>`<span class="pe">${REGLES[i]}</span> `).join("")}</div>`).join(""):"<small>Aucun écart récent à afficher.</small>"}</div>
+  <div class="pied">⟳ Dernier recalcul : à l'instant</div></div>
+  <div class="rang entre"><h2 style="font-size:20px">Mes règles</h2><div class="pills">${[["risque","Risque"],["marches","Marchés"],["horaires","Horaires"],["calendrier","Calendrier"],["notes","Notes"],["tout","Tout"]].map(([k,n])=>`<button data-pt="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div></div>
+  <div class="reg2">${cartes}</div>`;
+}
+$("planVue").onchange=e=>{const z=e.target.closest("[data-pl]");if(!z)return;const k=z.dataset.pl;plan={...PLAN0,...plan,v:2};plan[k]=z.type==="number"?(z.value===""?0:+z.value):z.value;if(!plan.j)plan.j=1;if(!plan.s)plan.s=4;if(!plan.m)plan.m=12;rendre();sauverProfil("Plan enregistré.")};
+$("planVue").oninput=e=>{const z=e.target.closest("[data-plr]");if(z){plan={...PLAN0,...plan,v:2,rmax:+z.value};rendre();}};
+$("planVue").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.pt){planTab=b.dataset.pt;rendre()}else if(b.dataset.pm){const i=+b.dataset.pm,m=new Set(plan.mois||[]);m.has(i)?m.delete(i):m.add(i);plan={...PLAN0,...plan,v:2,mois:[...m]};rendre();sauverProfil("Plan enregistré.")}};
 
 /* ---- Stats champs perso ---- */
 const options=(l,vide,choisi)=>`<option value="">${vide}</option>`+[...new Set([...l,...(choisi?[choisi]:[])])].map(x=>`<option${x===choisi?" selected":""}>${esc(x)}</option>`).join("");
-function jaugeTaux(q){
-  const nb=q.g+q.be+q.p,pg=nb?100*q.g/nb:0,pb=nb?100*q.be/nb:0;
-  const arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
-  return `<svg viewBox="0 0 120 66" role="img" aria-label="Taux de réussite">${arc(0,100,"var(--ligne)")}${arc(0,pg,"var(--gain)")}${arc(pg,pb,"var(--doux)")}${arc(pg+pb,nb?100-pg-pb:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,system-ui,sans-serif;fill:var(--texte)">${q.taux===null?"-":nf(q.taux,0)+"%"}</text></svg>`;
-}
-const SANS_STATS=["Prix / EMA 100","Confirmation de Dow","Type de clôture"],OUI_NON=["Respect de la stratégie","Pull-back","RR minimum 2,5"];
-function jaugeOui(oui,non){
-  const n=oui+non,p=n?100*oui/n:0,arc=(de,long,coul)=>long?`<path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="${coul}" stroke-width="11" stroke-dasharray="0 ${de} ${long} 200"/>`:"";
-  return `<svg viewBox="0 0 120 66" role="img" aria-label="Pourcentage respecté">${arc(0,100,"var(--ligne)")}${arc(0,p,"var(--gain)")}${arc(p,n?100-p:0,"var(--perte)")}<text x="60" y="58" text-anchor="middle" style="font:700 18px Sora,system-ui,sans-serif;fill:var(--texte)">${n?nf(p,0)+"%":"-"}</text></svg>`;
-}
+const SANS_STATS=["Prix / EMA 100","Confirmation de Dow","Type de clôture"];
+let statSel=null;
+const valChamp=(t,nom)=>{const v=(t.champs||{})[nom];return v!==undefined&&String(v).trim()!==""?String(v):(nom==="Figure"&&t.note?t.note:"")};
+const wc=p=>p===null?"":p>=60?"w1":p>=45?"w2":"w3";
 function rendreStats(liste){
-  $("fStrat").innerHTML=options(perso.strategies,"Toutes les stratégies",$("fStrat").value);
-  const st=$("fStrat").value,se=$("fSens").value,l=liste.filter(t=>(!st||t.strategie===st)&&(!se||t.sens===se));
-  const cartes=perso.champs.filter(c=>!SANS_STATS.includes(c.nom)).map(c=>{if(OUI_NON.includes(c.nom)){const oui=l.filter(t=>t.champs&&t.champs[c.nom]==="Oui").length,non=l.filter(t=>t.champs&&t.champs[c.nom]==="Non").length;return `<section><h2>${esc(c.nom)}</h2>${oui+non?`<div class="dons"><div class="don" title="${oui} fois oui, ${non} fois non">${jaugeOui(oui,non)}<div>respecté</div></div></div>`:"<small>Aucune donnée renseignée</small>"}</section>`}
-  const m=new Map();for(const t of l){const v=t.champs&&t.champs[c.nom];if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(t)}}
-    const ordre=[...c.valeurs.filter(v=>m.has(v)),...[...m.keys()].filter(v=>!c.valeurs.includes(v))];
-    const ronds=ordre.map(v=>{const x=m.get(v),q=stats(x);return `<div class="don" title="${x.length} trade${x.length>1?"s":""} · ${q.g} gagnant${q.g>1?"s":""}, ${q.p} perdant${q.p>1?"s":""}, ${q.be} BE">${jaugeTaux(q)}<div>${esc(v)}</div></div>`}).join("");
-    return `<section><h2>${esc(c.nom)}</h2>${ronds?`<div class="dons">${ronds}</div>`:"<small>Aucune donnée renseignée</small>"}</section>`}).join("");
-  $("statsPerso").innerHTML=`<small>Pourcentage de réussite pour chaque réponse (et pourcentage respecté pour Respect de la stratégie, Pull-back et RR minimum). Passez la souris (ou appuyez longuement) sur un rond pour voir le détail.</small><div class="grille">${cartes}</div>`;
+  $("statsBarre").innerHTML=barreFiltres(liste);
+  const l=filtrer(liste),moyG=l.length?l.reduce((a,t)=>a+R(t),0)/l.length:0;
+  const champs=perso.champs.filter(c=>!SANS_STATS.includes(c.nom)).map(c=>({nom:c.nom,val:c.valeurs,get:t=>valChamp(t,c.nom)}));
+  if(new Set(l.map(t=>t.ut).filter(Boolean)).size>1)champs.push({nom:"Unité de temps",val:[],get:t=>t.ut||""});
+  const all=[],cartes=champs.map(c=>{
+    const m=new Map();let sans=[];for(const t of l){const v=c.get(t);if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(t)}else sans.push(t)}
+    if(!m.size)return "";
+    const ordre=[...c.val.filter(v=>m.has(v)),...[...m.keys()].filter(v=>!c.val.includes(v))];
+    const ligneS=(v,x,ni)=>{const q=stats(x),r=x.length?x.reduce((a,t)=>a+R(t),0)/x.length:0,d=r-moyG,pn=x.reduce((a,t)=>a+t.profit,0);
+      if(!ni)all.push({c:c.nom,v,r,n:x.length});
+      return `<tr class="${ni?"ni ":""}cl" data-sc="${esc(c.nom)}" data-sv="${esc(ni?"":v)}"><td>${ni?"(non renseigné)":`<span class="vp">${esc(v)}</span>`} ↗</td><td style="text-align:right"><u>${x.length}</u></td><td style="text-align:right" class="${ni?"":wc(q.taux)}">${q.taux===null?"—":nf(q.taux,0)+"%"}</td><td style="text-align:right">${r>0?"+":""}${nf(r)}</td><td style="text-align:right" class="${ni?"":Math.abs(d)<.05?"":d>0?"up":"dn"}">${ni||Math.abs(d)<.05?"–":(d>0?"▲ ":"▼ ")+nf(Math.abs(d))}</td><td style="text-align:right" class="${ni?"":cl(pn)}">${pn>0?"+":""}${esc(argent(pn))}</td></tr>`};
+    return `<div class="sca"><header><span class="vp">● ${esc(c.nom)}</span><small>✨ Cliquez sur une valeur pour voir les trades</small></header><table class="vt"><tr><th style="text-align:left">Valeur</th><th style="text-align:right">Trades</th><th style="text-align:right">Win %</th><th style="text-align:right">R moy</th><th style="text-align:right">Vs moy</th><th style="text-align:right">PnL</th></tr>${ordre.map(v=>ligneS(v,m.get(v))).join("")}${sans.length?ligneS("",sans,true):""}</table></div>`}).join("");
+  const sel=all.filter(x=>x.n>=2).sort((a,b)=>b.r-a.r),haut=sel.filter(x=>x.r>moyG).slice(0,4),bas=sel.filter(x=>x.r<moyG).reverse().slice(0,4);
+  const rw=x=>`<div class="rw"><small>${esc(x.c)}</small><b class="v">${esc(x.v)}</b><b class="${cl(x.r)}">${x.r>0?"+":""}${nf(x.r)}R</b><small>n=${x.n}</small></div>`;
+  $("statsPerso").innerHTML=l.length&&cartes?`<div class="moy"><div><h3 class="g">↑ Au-dessus de la moyenne</h3>${haut.map(rw).join("")||"<small>—</small>"}</div><div><h3 class="p">↓ En dessous de la moyenne</h3>${bas.map(rw).join("")||"<small>—</small>"}</div></div><div class="stl">${cartes}</div>`:"<section><small>Aucune donnée renseignée. Remplissez les champs dans vos trades pour voir ces statistiques.</small></section>";
+  const d=$("statsDetail");
+  if(statSel){const x=l.filter(t=>(champs.find(c=>c.nom===statSel.c)||{get:()=>null}).get(t)===statSel.v);
+    d.hidden=false;d.innerHTML=`<div class="rang entre"><h2>${esc(statSel.c)} : ${esc(statSel.v||"(non renseigné)")} — ${x.length} trade${x.length>1?"s":""}</h2><button data-fermsel="1">Fermer la liste</button></div><div class="listeC">`+lignes(triee(x).slice(0,300))+"</div>"}
+  else d.hidden=true;
 }
-$("fStrat").onchange=$("fSens").onchange=()=>rendre();
-$("fPerso").onsubmit=e=>{e.preventDefault();
-  const lignes=x=>$(x).value.split("\n").map(v=>v.trim()).filter(Boolean);
-  perso={strategies:lignes("xStrats"),champs:lignes("xChamps").map(l=>{const i=l.indexOf(":");return {nom:(i<0?l:l.slice(0,i)).trim(),valeurs:(i<0?"Oui, Non":l.slice(i+1)).split(",").map(v=>v.trim()).filter(Boolean)}}),v:3};
-  rendre();sauverProfil("Champs enregistrés.")};
+$("statsPerso").onclick=e=>{const r=e.target.closest("tr[data-sc]");if(r){statSel={c:r.dataset.sc,v:r.dataset.sv};rendre();$("statsDetail").scrollIntoView({behavior:"smooth"})}};
+$("statsDetail").onclick=e=>{if(e.target.closest("[data-fermsel]")){statSel=null;rendre();return}$("liste").onclick(e)};
 function champsForm(t){
   $("tStrat").innerHTML=options(perso.strategies,"Non précisée",t&&t.strategie);
   $("tChamps").innerHTML=perso.champs.map((c,i)=>(c.nom==="Figure"||c.nom==="Type de structure")?"":`<label>${esc(c.nom)}<select id="tChamp${i}" data-nom="${esc(c.nom)}">${options(c.valeurs,"Non renseigné",t&&t.champs&&t.champs[c.nom])}</select></label>`).join("");
 }
 
 /* ---- Onglets et commandes ---- */
-const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses",plan:"Plan de trading",calcul:"Calculateur de lot",opportunites:"Opportunités"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
+const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses",plan:"Plan de trading",calcul:"Calculateur de lot",opportunites:"Macroéconomie"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
+const TABS=[["tableau","Tableau de bord"],["trades","Trades"],["analyses","Analyses"],["plan","Plan de trading"],["stats","Stats champs perso"],["erreurs","Erreurs"],["mouvements","Dépôt/Retrait"]];
+function majPTL(v){
+  const ok=new Set(Object.values(lecture?MENU_L:MENU).flatMap(o=>Object.keys(o)));
+  $("ptl").hidden=!(TABS.some(t=>t[0]===v)||v==="symboles");
+  $("ptlTabs").innerHTML=TABS.filter(t=>ok.has(t[0])).map(([k,n])=>`<button role="tab" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
+  $("ptlSous").textContent=`${NOMS_COMPTE[compte]}${exemple?" · exemple fictif":""}`;
+}
+$("ptlTabs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v){aller(b.dataset.v);window.scrollTo(0,0)}};
+let invite=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e});
+$("bInstall").onclick=async()=>{if(invite){invite.prompt();invite=null}else dire("Pour installer l'application : dans Chrome ou Edge, cliquez sur l'icône d'installation à droite de la barre d'adresse. Sur iPhone : Partager, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮, puis « Installer l'application ».")};
 function aller(v){
-  $("visio").hidden=true;
-  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
+  $("visio").hidden=true;fermerFiche();majPTL(v);
+  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).filter(([k])=>k!=="opportunites"||reglages.macro).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
   if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
   for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
-  if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalProp").value=reglages.capitalProp;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
+  if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalProp").value=reglages.capitalProp;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be;$("rMacro").checked=!!reglages.macro}
   if(v==="opportunites"){rendreOpp();majOpp(false)}
-  if(v==="calcul"){if(!$("cCompte").value)$("cCompte").value=capital();calculer()}
+  if(v==="calcul"){if(!$("cCompte").value)$("cCompte").value=capital()}
   if(v==="profil")remplirProfil();if(v==="partage")rendrePartages();
-  if(v==="plan"){$("pTexte").value=plan.texte;$("pJ").value=plan.j;$("pS").value=plan.s;$("pM").value=plan.m}
 }
 const menu=o=>{$("nav").classList.toggle("ouvert",o);$("voile").hidden=!o;$("bMenu").setAttribute("aria-expanded",o);$("bMenu").setAttribute("aria-label",o?"Fermer le menu":"Ouvrir le menu")};
 $("bMenu").onclick=()=>menu(!$("nav").classList.contains("ouvert"));$("voile").onclick=()=>menu(false);
@@ -546,7 +852,7 @@ $("anM").onclick=()=>{annee--;rendre()};$("anP").onclick=()=>{annee++;rendre()};
 const bouger=n=>{moisCal=new Date(moisCal.getFullYear(),moisCal.getMonth()+n,1);rendre()};
 $("moM").onclick=()=>bouger(-1);$("moP").onclick=()=>bouger(1);
 $("moA").onclick=()=>{moisCal=new Date(new Date().getFullYear(),new Date().getMonth(),1);rendre()};
-$("compte").onchange=e=>{compte=e.target.value;exemple=null;limite=50;$("ajout").hidden=true;dire("");rendre()};
+$("compte").onchange=e=>{compte=e.target.value;exemple=null;limite=50;$("ajout").hidden=true;dire("");rendre();const a=document.querySelector("#ptlTabs [aria-pressed=true]");majPTL(a?a.dataset.v:"tableau")};
 $("bPlus").onclick=()=>{limite+=100;rendre()};
 
 /* ---- Enregistrement ---- */
@@ -564,8 +870,7 @@ async function sauverProfil(ok){
   if(!refJournal){dire("Changement appliqué mais non conservé : l'enregistrement est indisponible ici.");return}
   try{await refJournal.set({reglages,plan,mouvements,perso,profil,partages});dire(ok)}catch(e){dire("Enregistrement impossible. Réessayez.")}
 }
-$("fReg").onsubmit=e=>{e.preventDefault();reglages={v:3,capital:+$("rCapital").value,capitalProp:+$("rCapitalProp").value,capitalBT:+$("rCapitalBT").value,devise:$("rDevise").value,risque:+$("rRisque").value,be:+$("rBE").value};rendre();sauverProfil("Réglages enregistrés.")};
-$("fPlan").onsubmit=e=>{e.preventDefault();plan={v:2,texte:$("pTexte").value,j:+$("pJ").value||1,s:+$("pS").value||4,m:+$("pM").value||12};rendre();sauverProfil("Plan enregistré.")};
+$("fReg").onsubmit=e=>{e.preventDefault();reglages={v:3,capital:+$("rCapital").value,capitalProp:+$("rCapitalProp").value,capitalBT:+$("rCapitalBT").value,devise:$("rDevise").value,risque:+$("rRisque").value,be:+$("rBE").value,macro:$("rMacro").checked};rendre();aller("reglages");sauverProfil("Réglages enregistrés.")};
 $("fMouv").onsubmit=e=>{e.preventDefault();mouvements.push({date:$("mDate").value,montant:+$("mType").value*+$("mMontant").value});$("fMouv").reset();rendre();sauverProfil("Mouvement enregistré.")};
 $("mouvs").onclick=e=>{if(e.target.dataset.m!==undefined){mouvements.splice(+e.target.dataset.m,1);rendre();sauverProfil("Mouvement supprimé.")}};
 
@@ -692,7 +997,10 @@ $("fTrade").onsubmit=async e=>{
   await sauver(mois);
 };
 $("bOrdre").onclick=()=>{ordreAsc=!ordreAsc;rendre()};
-$("fRetour").onclick=fermerFiche;
+$("fRetour").onclick=fermerFiche;$("mfond").onclick=fermerFiche;$("fPrec").onclick=()=>voisin(-1);$("fSuiv").onclick=()=>voisin(1);
+$("fTabs").onclick=e=>{const b=e.target.closest("button");if(b){ficheTab=b.dataset.ft;rendreFiche()}};
+$("fResBar").onclick=e=>{const b=e.target.closest("button");if(b){resFiltre=resFiltre===b.dataset.r?"":b.dataset.r;limite=50;rendre()}};
+document.addEventListener("keydown",e=>{if($("modalFiche").hidden)return;if(e.key==="Escape")fermerFiche();else if(e.key==="ArrowLeft"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))voisin(-1);else if(e.key==="ArrowRight"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))voisin(1)});
 $("fActions").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.fmod){ouvrir(trades.get(b.dataset.fmod));return}if(b.dataset.fsup)$("liste").onclick({target:{closest:()=>({dataset:{sup:b.dataset.fsup}})}})};
 $("liste").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;
