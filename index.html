@@ -275,7 +275,7 @@ section,.kpi{border-radius:16px}
 <label>Compte à partager<select id="shCompte"><option value="reel">Compte réel</option><option value="prop">Compte prop firm</option><option value="backtest">Backtest</option></select></label>
 <div><button class="plein" id="shCreer">Créer le lien</button></div>
 <p id="shMsg" role="status"></p><div id="shListe"></div></section></div>
-<div class="vue" data-vue="reglages" hidden><section><h2>Réglages</h2>
+<div class="vue" data-vue="reglages" hidden><section><h2>Rubrique Macroéconomie</h2><label style="flex-direction:row;align-items:center;gap:10px"><input id="rMacro" type="checkbox" style="width:auto"> Afficher la rubrique « Macroéconomie » dans le menu</label><small>Cochez la case, puis cliquez sur « Enregistrer les réglages » tout en bas de cette page. La rubrique apparaît alors dans le menu, sous « Journal de trading ».</small></section><section><h2>Réglages</h2>
 <form id="fReg">
   <label>Capital de départ<input id="rCapital" type="number" step="any" min="0.01" required></label>
   <label>Capital de départ du compte prop firm (challenge ou financé)<input id="rCapitalProp" type="number" step="any" min="0.01" required></label>
@@ -283,7 +283,6 @@ section,.kpi{border-radius:16px}
   <label>Devise<select id="rDevise"><option>USD</option><option>EUR</option><option>XOF</option></select></label>
   <label>Risque par trade (= 1 R)<input id="rRisque" type="number" step="any" min="0.01" required></label>
   <label>Équilibre (BE) si R entre ±<input id="rBE" type="number" step="0.01" min="0" required></label>
-  <label style="flex-direction:row;align-items:center;gap:8px"><input id="rMacro" type="checkbox" style="width:auto"> Afficher la rubrique Macroéconomie</label>
   <button class="plein">Enregistrer les réglages</button>
 </form></section></div>
 </div></div>
@@ -823,7 +822,7 @@ const TABS=[["tableau","Tableau de bord"],["trades","Trades"],["analyses","Analy
 function majPTL(v){
   const ok=new Set(Object.values(lecture?MENU_L:MENU).flatMap(o=>Object.keys(o)));
   $("ptl").hidden=!(TABS.some(t=>t[0]===v)||v==="symboles");
-  $("ptlTabs").innerHTML=TABS.filter(t=>ok.has(t[0])).map(([k,n])=>`<button role="tab" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
+  $("ptlTabs").innerHTML=TABS.filter(t=>t[0]==="tableau"&&ok.has(t[0])).map(([k,n])=>`<button role="tab" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
   $("ptlSous").textContent=`${NOMS_COMPTE[compte]}${exemple?" · exemple fictif":""}`;
 }
 $("ptlTabs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v){aller(b.dataset.v);window.scrollTo(0,0)}};
