@@ -134,6 +134,7 @@ section,.kpi{border-radius:16px}
 .os{text-align:right;color:#a78bfa;letter-spacing:2px;white-space:nowrap}.os s{text-decoration:none;opacity:.25}
 .odet{background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;margin:2px 0 10px}
 @media (max-width:520px){.orow{grid-template-columns:minmax(70px,1fr) 56px 1fr 62px;gap:6px}}
+.gain{color:var(--gain)}.perte{color:var(--perte)}
 </style>
 <main>
 <div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
@@ -585,7 +586,7 @@ function rendreOpp(){
     const act=opp.paires.filter(p=>etoiles(Math.abs(p.gap))>0&&!enAttente(p)).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
     const dn=new Date(),j=dn.getUTCDay(),h=dn.getUTCHours(),ferme=j===6||(j===5&&h>=22)||(j===0&&h<22);
     const ri=(opp.score.AUD+opp.score.NZD+opp.score.CAD)/3-(opp.score.JPY+opp.score.CHF)/2,vx=vix&&Date.now()-vix.t<864e5?vix:null;
-    const risque=vx?(vx.p>20?"Risk off":"Risk on"):ri>8?"Risk on":ri<-8?"Risk off":"Neutre",rcoul=vx?(vx.p>20?"perte":"gain"):"";
+    const off=vx?vx.p>20:ri<0,risque=off?"Risk off":"Risk on",rcoul=off?"perte":"gain";
     const ligneO=p=>{const achat=p.gap>0,fort=achat?p.b:p.q,faible=achat?p.q:p.b,g=Math.abs(p.gap),n=etoiles(g),ouv=oOuv.has(p.k),coul=achat?"var(--gain)":"var(--perte)";
       return `<div class="orow${ouv?" ouv":""}" data-op="${p.k}" role="button" tabindex="0" aria-expanded="${ouv}"><b>${esc(p.b)}/${esc(p.q)}</b><b style="color:${coul}">${achat?"Achat":"Vente"}</b><span class="of"><i><u style="width:${Math.min(100,g)}%;background:${coul}"></u></i><small>${g}</small></span><span class="os">${"★".repeat(n)}<s>${"★".repeat(3-n)}</s></span></div>`+
       (ouv?`<div class="odet"><div class="rang entre"><b>${esc(p.b)}/${esc(p.q)} · ${achat?"Plutôt à l'achat":"Plutôt à la vente"}</b><small>Écart de ${g} points</small></div>
@@ -593,7 +594,7 @@ function rendreOpp(){
       <div style="display:grid;grid-template-columns:48px 1fr 60px;gap:8px;align-items:center;margin:2px 0 8px"><b>${faible}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[faible]}%;height:100%;border-radius:6px;background:var(--perte)"></div></div><span>${opp.score[faible]}/100</span></div>
       <div style="color:var(--doux)">Devise forte : <b>${fort}</b> · Devise faible : <b>${faible}</b>.<br>Sur 5 séances : ${fort} ${fmtP(opp.p5[fort])}, ${faible} ${fmtP(opp.p5[faible])} · sur 20 séances : ${fort} ${fmtP(opp.p20[fort])}, ${faible} ${fmtP(opp.p20[faible])} (par rapport à l'ensemble des devises).</div>
       <div style="color:var(--doux);margin-top:6px">L'idée est annulée si l'écart repasse sous 25 points ou si ${fort} est mis en pause.</div></div>`:"")};
-    $("oListe").innerHTML=`<div class="ok3"><div><small>Marché</small><b class="${ferme?"perte":"gain"}">${ferme?"Fermé":"Ouvert"}</b></div><div><small>Risque</small><b class="${rcoul}">${risque}</b><small>${vx?`VIX ${nf(vx.p)} ${vx.m?"(saisi)":`<span class="${vx.v>0?"perte":"gain"}">${vx.v>0?"+":""}${nf(vx.v)} %</span>`}`:`<a href="#" data-vixm="1">VIX indisponible · le saisir</a>`}</small></div><div><small>Paires</small><b>${act.length} active${act.length>1?"s":""}</b></div></div>`+
+    $("oListe").innerHTML=`<div class="ok3"><div><small>Marché</small><b class="${ferme?"perte":"gain"}">${ferme?"Fermé":"Ouvert"}</b></div><div><small>Risque</small><b class="${rcoul}">${risque}</b><small>${vx?`VIX ${nf(vx.p)} <span class="${vx.v>0?"perte":"gain"}">${vx.v>0?"+":""}${nf(vx.v)} %</span>`:"VIX indisponible"}</small></div><div><small>Paires</small><b>${act.length} active${act.length>1?"s":""}</b></div></div>`+
       (act.length?`<section class="otab"><div class="orow tete"><span>Paire</span><span>Sens</span><span>Force</span><span style="text-align:right">Prob.</span></div>${act.map(ligneO).join("")}<small style="display:block;margin-top:10px;color:var(--doux)">Touchez une ligne pour voir la raison : la force des deux devises, leurs mouvements et ce qui annule l'idée.</small></section>`:`<section>Aucune paire avec un écart net aujourd'hui.</section>`);
     const att=opp.paires.filter(p=>etoiles(Math.abs(p.gap))>0&&enAttente(p));
     if(att.length)$("oListe").innerHTML+=`<section><h2>En attente <small style="color:var(--doux)">· ${att.length} paire${att.length>1?"s":""}</small></h2><small style="color:var(--doux)">Une des devises vient de reculer fortement contre sa tendance : on attend que ça se calme.</small>`+att.map(p=>`<div class="rang entre" style="margin:6px 0"><b>${esc(p.b)}/${esc(p.q)}</b><span style="color:var(--doux)">${p.gap>0?"achat":"vente"} en pause</span></div>`).join("")+`</section>`;
@@ -604,7 +605,7 @@ function rendreOpp(){
   }else $("oCal").innerHTML=`Calendrier indisponible pour le moment. Voir le calendrier du site <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory</a>.`;
   $("oNotif").hidden=!("Notification" in window)||Notification.permission==="granted";
 }
-$("oListe").onclick=e=>{if(e.target.closest("[data-vixm]")){e.preventDefault();const x=parseFloat(String(prompt("Entrez le prix actuel du VIX (ex. 17,4) :")||"").replace(",","."));if(x>0&&x<200){vix={p:x,v:0,t:Date.now(),m:1};lsSet("diapolo_vix",vix);rendreOpp()}return}const r=e.target.closest("[data-op]");if(!r)return;const k=r.dataset.op;oOuv.has(k)?oOuv.delete(k):oOuv.add(k);rendreOpp()};
+$("oListe").onclick=e=>{const r=e.target.closest("[data-op]");if(!r)return;const k=r.dataset.op;oOuv.has(k)?oOuv.delete(k):oOuv.add(k);rendreOpp()};
 $("oListe").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const r=e.target.closest("[data-op]");if(r){e.preventDefault();r.click()}}};
 function notifier(titre,corps){
   if(!("Notification" in window)||Notification.permission!=="granted")return;
