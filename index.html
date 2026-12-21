@@ -593,7 +593,7 @@ function rendreOpp(){
       <div style="display:grid;grid-template-columns:48px 1fr 60px;gap:8px;align-items:center;margin:2px 0 8px"><b>${faible}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[faible]}%;height:100%;border-radius:6px;background:var(--perte)"></div></div><span>${opp.score[faible]}/100</span></div>
       <div style="color:var(--doux)">Devise forte : <b>${fort}</b> · Devise faible : <b>${faible}</b>.<br>Sur 5 séances : ${fort} ${fmtP(opp.p5[fort])}, ${faible} ${fmtP(opp.p5[faible])} · sur 20 séances : ${fort} ${fmtP(opp.p20[fort])}, ${faible} ${fmtP(opp.p20[faible])} (par rapport à l'ensemble des devises).</div>
       <div style="color:var(--doux);margin-top:6px">L'idée est annulée si l'écart repasse sous 25 points ou si ${fort} est mis en pause.</div></div>`:"")};
-    $("oListe").innerHTML=`<div class="ok3"><div><small>Marché</small><b class="${ferme?"perte":"gain"}">${ferme?"Fermé":"Ouvert"}</b></div><div><small>Risque</small><b class="${rcoul}">${risque}</b><small>${vx?`VIX ${nf(vx.p)} <span class="${vx.v>0?"perte":"gain"}">${vx.v>0?"+":""}${nf(vx.v)} %</span>`:"VIX indisponible"}</small></div><div><small>Paires</small><b>${act.length} active${act.length>1?"s":""}</b></div></div>`+
+    $("oListe").innerHTML=`<div class="ok3"><div><small>Marché</small><b class="${ferme?"perte":"gain"}">${ferme?"Fermé":"Ouvert"}</b></div><div><small>Risque</small><b class="${rcoul}">${risque}</b><small>${vx?`VIX ${nf(vx.p)} ${vx.m?"(saisi)":`<span class="${vx.v>0?"perte":"gain"}">${vx.v>0?"+":""}${nf(vx.v)} %</span>`}`:`<a href="#" data-vixm="1">VIX indisponible · le saisir</a>`}</small></div><div><small>Paires</small><b>${act.length} active${act.length>1?"s":""}</b></div></div>`+
       (act.length?`<section class="otab"><div class="orow tete"><span>Paire</span><span>Sens</span><span>Force</span><span style="text-align:right">Prob.</span></div>${act.map(ligneO).join("")}<small style="display:block;margin-top:10px;color:var(--doux)">Touchez une ligne pour voir la raison : la force des deux devises, leurs mouvements et ce qui annule l'idée.</small></section>`:`<section>Aucune paire avec un écart net aujourd'hui.</section>`);
     const att=opp.paires.filter(p=>etoiles(Math.abs(p.gap))>0&&enAttente(p));
     if(att.length)$("oListe").innerHTML+=`<section><h2>En attente <small style="color:var(--doux)">· ${att.length} paire${att.length>1?"s":""}</small></h2><small style="color:var(--doux)">Une des devises vient de reculer fortement contre sa tendance : on attend que ça se calme.</small>`+att.map(p=>`<div class="rang entre" style="margin:6px 0"><b>${esc(p.b)}/${esc(p.q)}</b><span style="color:var(--doux)">${p.gap>0?"achat":"vente"} en pause</span></div>`).join("")+`</section>`;
@@ -604,7 +604,7 @@ function rendreOpp(){
   }else $("oCal").innerHTML=`Calendrier indisponible pour le moment. Voir le calendrier du site <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory</a>.`;
   $("oNotif").hidden=!("Notification" in window)||Notification.permission==="granted";
 }
-$("oListe").onclick=e=>{const r=e.target.closest("[data-op]");if(!r)return;const k=r.dataset.op;oOuv.has(k)?oOuv.delete(k):oOuv.add(k);rendreOpp()};
+$("oListe").onclick=e=>{if(e.target.closest("[data-vixm]")){e.preventDefault();const x=parseFloat(String(prompt("Entrez le prix actuel du VIX (ex. 17,4) :")||"").replace(",","."));if(x>0&&x<200){vix={p:x,v:0,t:Date.now(),m:1};lsSet("diapolo_vix",vix);rendreOpp()}return}const r=e.target.closest("[data-op]");if(!r)return;const k=r.dataset.op;oOuv.has(k)?oOuv.delete(k):oOuv.add(k);rendreOpp()};
 $("oListe").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const r=e.target.closest("[data-op]");if(r){e.preventDefault();r.click()}}};
 function notifier(titre,corps){
   if(!("Notification" in window)||Notification.permission!=="granted")return;
@@ -621,14 +621,15 @@ function alertes(){
     lsSet("diapolo_ann",dej.slice(-60))}
 }
 async function lireVix(){
-  const essais=[
-    async()=>{const r=await fetch("https://cdn.cboe.com/api/global/delayed_quotes/quotes/_VIX.json");const d=(await r.json()).data;return {p:+d.current_price,v:+d.price_change_percent}},
-    async()=>{const m=(await (await fetch("https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?interval=1m&range=1d")).json()).chart.result[0].meta;return {p:+m.regularMarketPrice,v:100*(m.regularMarketPrice/m.chartPreviousClose-1)}},
-    async()=>{const m=JSON.parse((await (await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent("https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?interval=1m&range=1d"))).text())).chart.result[0].meta;return {p:+m.regularMarketPrice,v:100*(m.regularMarketPrice/m.chartPreviousClose-1)}}];
-  for(const e of essais){try{const x=await e();if(x&&x.p>0&&isFinite(x.p))return {p:x.p,v:isFinite(x.v)?x.v:0,t:Date.now()}}catch(err){}}
-  return null;
+  const CB="https://cdn.cboe.com/api/global/delayed_quotes/quotes/_VIX.json",YA="https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?interval=1m&range=1d",YB="https://query2.finance.yahoo.com/v8/finance/chart/%5EVIX?interval=1m&range=1d";
+  const prox=[u=>u,u=>"https://corsproxy.io/?url="+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
+  const lire=async(url)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;const j=JSON.parse(await r.text());
+    if(j.data&&j.data.current_price)return {p:+j.data.current_price,v:+j.data.price_change_percent};
+    const m=j.chart.result[0].meta;return {p:+m.regularMarketPrice,v:100*(m.regularMarketPrice/m.chartPreviousClose-1)}}finally{clearTimeout(t)}};
+  const taches=[];for(const u of [CB,YA,YB])for(const p of prox)taches.push(lire(p(u)).then(x=>{if(!(x.p>0&&isFinite(x.p)))throw 0;return x}));
+  try{const x=await Promise.any(taches);return {p:x.p,v:isFinite(x.v)?x.v:0,t:Date.now()}}catch(e){return null}
 }
-async function majVix(){if(vixEnCours)return;vixEnCours=true;const x=await lireVix();vixEnCours=false;if(x){vix=x;lsSet("diapolo_vix",x);rendreOpp()}}
+async function majVix(){if(vixEnCours)return;vixEnCours=true;const x=await lireVix();vixEnCours=false;if(x){x.m=0;vix=x;lsSet("diapolo_vix",x);rendreOpp()}}
 async function majOpp(force){
   majVix();
   if(oEnCours)return;oEnCours=true;
