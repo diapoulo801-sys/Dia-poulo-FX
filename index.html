@@ -127,6 +127,13 @@ section,.kpi{border-radius:16px}
 .evo{display:flex;gap:14px;align-items:flex-end;height:200px;border-bottom:1px solid var(--ligne);padding:0 10px}.evo>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--doux);gap:4px}.evo i{display:block;width:min(60px,100%);background:#f87171;border-radius:5px 5px 0 0}
 .pe{background:rgba(255,141,141,.15);color:#ff7a6b;border:1px solid rgba(255,141,141,.45);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
 .da{border-radius:8px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid}.da.a{color:var(--gain);border-color:rgba(79,214,160,.5);background:rgba(79,214,160,.1)}.da.v{color:var(--perte);border-color:rgba(255,141,141,.5);background:rgba(255,141,141,.1)}
+
+.ok3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ok3>div{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:12px 14px}.ok3 small{display:block;color:var(--doux)}.ok3 b{font-size:17px}
+.otab{padding:8px 12px}.orow{display:grid;grid-template-columns:minmax(80px,1.1fr) 70px minmax(90px,1.4fr) 70px;gap:10px;align-items:center;padding:13px 6px;border-top:1px solid var(--ligne);cursor:pointer}.orow.tete{cursor:default;border-top:0;color:var(--doux);font-size:13px;padding-top:8px}.orow:not(.tete):hover{background:var(--creux)}
+.orow .of{display:flex;flex-direction:column;gap:3px}.orow .of i{display:block;height:5px;border-radius:3px;background:var(--creux);overflow:hidden}.orow .of u{display:block;height:100%;border-radius:3px}.orow .of small{color:var(--doux)}
+.os{text-align:right;color:#a78bfa;letter-spacing:2px;white-space:nowrap}.os s{text-decoration:none;opacity:.25}
+.odet{background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;margin:2px 0 10px}
+@media (max-width:520px){.orow{grid-template-columns:minmax(70px,1fr) 56px 1fr 62px;gap:6px}}
 </style>
 <main>
 <div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
@@ -231,9 +238,9 @@ section,.kpi{border-radius:16px}
 <p style="color:var(--doux)">Les paires classées par probabilité : on associe les devises les plus fortes aux plus faibles. Plus il y a d'étoiles, plus l'écart est net.</p>
 <div class="rang"><button id="oMaj">Actualiser</button><button id="oNotif">Activer les notifications</button></div>
 <p id="oEtat" style="color:var(--doux)"></p></section>
+<div id="oListe"></div>
 <section><h2>Résumé du jour</h2><div id="oResume"></div><div class="rang" style="margin-top:8px"><a id="oMail" class="bouton" href="#">M'envoyer ce résumé par e-mail</a></div></section>
 <section><h2>Force des devises</h2><div id="oDevises"></div></section>
-<div id="oListe"></div>
 <section><h2>Annonces importantes de la semaine</h2><div id="oCal"></div></section>
 <section><small style="color:var(--doux)">Méthode : la force de chaque devise est calculée à partir de l'évolution des taux de change (BCE, mis à jour chaque jour ouvré) sur 5 et 20 séances. Ce n'est pas une analyse des actualités : c'est un contexte, qui ne remplace ni ta stratégie ni tes règles d'entrée.</small></section></div>
 <div class="vue" data-vue="symboles" hidden><section id="symListe"><h2>Symboles</h2><small id="symAide"></small><div class="listeC" id="symBoutons"></div></section><section id="symDetail" hidden></section></div>
@@ -531,6 +538,7 @@ const DEV8=["USD","EUR","GBP","AUD","NZD","CAD","CHF","JPY"];
 const PAIRES28="EURUSD GBPUSD AUDUSD NZDUSD USDCAD USDCHF USDJPY EURGBP EURAUD EURNZD EURCAD EURCHF EURJPY GBPAUD GBPNZD GBPCAD GBPCHF GBPJPY AUDNZD AUDCAD AUDCHF AUDJPY NZDCAD NZDCHF NZDJPY CADCHF CADJPY CHFJPY".split(" ");
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const oOuv=new Set();
 let opp=lsGet("diapolo_opp",null),cal=lsGet("diapolo_cal",null),oEnCours=false;
 const etoiles=g=>g>=60?3:g>=40?2:g>=25?1:0;
 function calcOpp(rates){
@@ -573,14 +581,18 @@ function rendreOpp(){
     $("oDevises").innerHTML=DEV8.slice().sort((a,b)=>opp.score[b]-opp.score[a]).map(c=>`<div style="display:grid;grid-template-columns:48px 1fr 60px 78px;gap:8px;align-items:center;margin:5px 0"><b>${c}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[c]}%;height:100%;border-radius:6px;background:${opp.score[c]>=50?"var(--gain)":"var(--perte)"}"></div></div><span>${opp.score[c]}/100</span><small style="color:var(--doux)">${fmtP(opp.p5[c])} (5 j)</small></div>`).join("");
     $("oResume").innerHTML=resumeOpp().map(t=>`<p style="margin:6px 0">${esc(t)}</p>`).join("");
     $("oMail").href="mailto:?subject="+encodeURIComponent("Diapolo FX · Macroéconomie du "+opp.date)+"&body="+encodeURIComponent(resumeOpp().join("\n\n")+"\n\n(Résumé calculé par Diapolo FX à partir des taux de change. Ce n'est pas un conseil financier.)");
-    const nv=[[3,"Haute probabilité"],[2,"Probabilité moyenne"],[1,"Faible probabilité"]];
-    $("oListe").innerHTML=nv.map(([n,nom])=>{
-      const l=opp.paires.filter(p=>etoiles(Math.abs(p.gap))===n&&!enAttente(p)).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));if(!l.length)return "";
-      return `<section><h2>${esc(nom)} <span style="color:var(--accent)">${"★".repeat(n)}</span> <small style="color:var(--doux)">· ${l.length} paire${l.length>1?"s":""}</small></h2>`+l.map(p=>{
-        const fort=p.gap>0?p.b:p.q,faible=p.gap>0?p.q:p.b,achat=p.gap>0;
-        return `<div class="note" style="margin:8px 0;border-left:4px solid ${achat?"var(--gain)":"var(--perte)"};padding-left:10px"><div class="rang entre"><b style="font-size:1.1em">${esc(p.b)}/${esc(p.q)}</b><span class="${achat?"gain":"perte"}">${achat?"Plutôt à l'achat":"Plutôt à la vente"}</span></div>
-        <div style="color:var(--doux)">Devise forte : <b>${fort}</b> (${opp.score[fort]}/100) · Devise faible : <b>${faible}</b> (${opp.score[faible]}/100)</div>
-        <div>Écart de ${Math.abs(p.gap)} points. Sur 5 séances : ${fort} ${fmtP(opp.p5[fort])}, ${faible} ${fmtP(opp.p5[faible])} · sur 20 séances : ${fort} ${fmtP(opp.p20[fort])}, ${faible} ${fmtP(opp.p20[faible])} (par rapport à l'ensemble des devises).</div></div>`}).join("")+`</section>`}).join("")||`<section>Aucune paire avec un écart net aujourd'hui.</section>`;
+    const act=opp.paires.filter(p=>etoiles(Math.abs(p.gap))>0&&!enAttente(p)).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
+    const dn=new Date(),j=dn.getUTCDay(),h=dn.getUTCHours(),ferme=j===6||(j===5&&h>=22)||(j===0&&h<22);
+    const ri=(opp.score.AUD+opp.score.NZD+opp.score.CAD)/3-(opp.score.JPY+opp.score.CHF)/2,risque=ri>8?"Appétit pour le risque":ri<-8?"Prudence":"Neutre";
+    const ligneO=p=>{const achat=p.gap>0,fort=achat?p.b:p.q,faible=achat?p.q:p.b,g=Math.abs(p.gap),n=etoiles(g),ouv=oOuv.has(p.k),coul=achat?"var(--gain)":"var(--perte)";
+      return `<div class="orow${ouv?" ouv":""}" data-op="${p.k}" role="button" tabindex="0" aria-expanded="${ouv}"><b>${esc(p.b)}/${esc(p.q)}</b><b style="color:${coul}">${achat?"Achat":"Vente"}</b><span class="of"><i><u style="width:${Math.min(100,g)}%;background:${coul}"></u></i><small>${g}</small></span><span class="os">${"★".repeat(n)}<s>${"★".repeat(3-n)}</s></span></div>`+
+      (ouv?`<div class="odet"><div class="rang entre"><b>${esc(p.b)}/${esc(p.q)} · ${achat?"Plutôt à l'achat":"Plutôt à la vente"}</b><small>Écart de ${g} points</small></div>
+      <div style="display:grid;grid-template-columns:48px 1fr 60px;gap:8px;align-items:center;margin:8px 0 2px"><b>${fort}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[fort]}%;height:100%;border-radius:6px;background:var(--gain)"></div></div><span>${opp.score[fort]}/100</span></div>
+      <div style="display:grid;grid-template-columns:48px 1fr 60px;gap:8px;align-items:center;margin:2px 0 8px"><b>${faible}</b><div style="background:var(--creux);border-radius:6px;height:12px"><div style="width:${opp.score[faible]}%;height:100%;border-radius:6px;background:var(--perte)"></div></div><span>${opp.score[faible]}/100</span></div>
+      <div style="color:var(--doux)">Devise forte : <b>${fort}</b> · Devise faible : <b>${faible}</b>.<br>Sur 5 séances : ${fort} ${fmtP(opp.p5[fort])}, ${faible} ${fmtP(opp.p5[faible])} · sur 20 séances : ${fort} ${fmtP(opp.p20[fort])}, ${faible} ${fmtP(opp.p20[faible])} (par rapport à l'ensemble des devises).</div>
+      <div style="color:var(--doux);margin-top:6px">L'idée est annulée si l'écart repasse sous 25 points ou si ${fort} est mis en pause.</div></div>`:"")};
+    $("oListe").innerHTML=`<div class="ok3"><div><small>Marché</small><b class="${ferme?"perte":"gain"}">${ferme?"Fermé":"Ouvert"}</b></div><div><small>Risque</small><b>${risque}</b></div><div><small>Paires</small><b>${act.length} active${act.length>1?"s":""}</b></div></div>`+
+      (act.length?`<section class="otab"><div class="orow tete"><span>Paire</span><span>Sens</span><span>Force</span><span style="text-align:right">Prob.</span></div>${act.map(ligneO).join("")}<small style="display:block;margin-top:10px;color:var(--doux)">Touchez une ligne pour voir la raison : la force des deux devises, leurs mouvements et ce qui annule l'idée.</small></section>`:`<section>Aucune paire avec un écart net aujourd'hui.</section>`);
     const att=opp.paires.filter(p=>etoiles(Math.abs(p.gap))>0&&enAttente(p));
     if(att.length)$("oListe").innerHTML+=`<section><h2>En attente <small style="color:var(--doux)">· ${att.length} paire${att.length>1?"s":""}</small></h2><small style="color:var(--doux)">Une des devises vient de reculer fortement contre sa tendance : on attend que ça se calme.</small>`+att.map(p=>`<div class="rang entre" style="margin:6px 0"><b>${esc(p.b)}/${esc(p.q)}</b><span style="color:var(--doux)">${p.gap>0?"achat":"vente"} en pause</span></div>`).join("")+`</section>`;
   }
@@ -590,6 +602,8 @@ function rendreOpp(){
   }else $("oCal").innerHTML=`Calendrier indisponible pour le moment. Voir le calendrier du site <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory</a>.`;
   $("oNotif").hidden=!("Notification" in window)||Notification.permission==="granted";
 }
+$("oListe").onclick=e=>{const r=e.target.closest("[data-op]");if(!r)return;const k=r.dataset.op;oOuv.has(k)?oOuv.delete(k):oOuv.add(k);rendreOpp()};
+$("oListe").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const r=e.target.closest("[data-op]");if(r){e.preventDefault();r.click()}}};
 function notifier(titre,corps){
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icone-192.png"})).catch(()=>new Notification(titre,{body:corps}))}else new Notification(titre,{body:corps})}catch(e){}
