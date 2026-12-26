@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a2230"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2d41"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
 <title>Diapolo FX</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
 <style>
 /* Mise en page : bandeau + onglets, chiffres clés compacts, courbe + année, calendrier. Bleu fort par défaut, version claire au choix. */
-:root{--bg:#0a2230;--carte:#123545;--creux:#0e2b3a;--texte:#f1f7f7;--doux:#a3c0c6;--ligne:#245264;--accent:#2e90ff;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#16405a;--bleu:#2e90ff;--orange:#f5b94a;--haut:#16405a;color-scheme:dark}
+:root{--bg:#0f2d41;--carte:#194560;--creux:#143a52;--texte:#f3f9fb;--doux:#b0cfd9;--ligne:#2e6683;--accent:#3d9cff;--sur:#051525;--gain:#4fd6a0;--perte:#ff8d8d;--alerte:#1e5170;--bleu:#3d9cff;--orange:#f5b94a;--haut:#1e5170;color-scheme:dark}
 :root[data-mode="clair"]{--bg:#edf4f7;--carte:#fff;--creux:#f2f8fa;--texte:#102a43;--doux:#52707f;--ligne:#cfe0e7;--accent:#087f68;--sur:#fff;--gain:#087a50;--perte:#b4232f;--alerte:#dcf2ee;--bleu:#1766c2;--orange:#c77700;--haut:#dcf2ee;color-scheme:light}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--texte);font:13px/1.45 Inter,system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -58,10 +58,10 @@ section,.kpi{border-radius:16px}
 .ptl-btn{display:inline-flex;gap:7px;align-items:center;background:none;border-radius:8px;padding:8px 12px}.ptl-btn svg{width:15px;height:15px}
 .tabs{display:flex;gap:4px;background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:5px;overflow-x:auto}.tabs button{border:0;background:none;color:var(--doux);padding:9px 16px;border-radius:9px;font-size:13px;white-space:nowrap}.tabs button:hover{color:var(--texte)}
 .pills{display:inline-flex;gap:3px;background:var(--creux);border:1px solid var(--ligne);border-radius:11px;padding:4px;flex-wrap:wrap}.pills button{border:0;background:none;color:var(--doux);padding:6px 12px;border-radius:8px}
-.strip{display:grid;grid-template-columns:1.05fr 1.1fr 1fr 1.1fr 1.1fr 1.1fr;background:var(--carte);border:1px solid var(--ligne);border-radius:20px;overflow:hidden}
-.sc{padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0;border-left:1px solid var(--ligne)}.sc:first-child{border-left:0}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.sc{padding:14px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden;background:var(--carte);border:1px solid var(--ligne);border-radius:16px}
 .sc h3{margin:0;font:600 13px Inter,system-ui,sans-serif;display:flex;gap:6px;align-items:center}.inf{font:600 9px Inter,sans-serif;width:14px;height:14px;border:1px solid var(--doux);border-radius:50%;display:inline-grid;place-items:center;color:var(--doux);font-style:normal;cursor:help}
-.big{font:700 28px Sora,system-ui,sans-serif;letter-spacing:-.02em;display:block}.sc .big.m{font-size:24px}
+.big{font:700 26px Sora,system-ui,sans-serif;letter-spacing:-.02em;display:block}.sc .big.m{font-size:24px}
 .sc svg.mini{max-height:54px}.sc table td{padding:3px 4px}.sc table th{font-size:11px;padding:0 4px 3px;color:var(--doux)}
 .sc .bar{height:6px;border-radius:4px;background:var(--creux);overflow:hidden;margin-top:auto}.sc .bar i{display:block;height:100%;border-radius:4px}
 .mcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
@@ -75,8 +75,8 @@ section,.kpi{border-radius:16px}
 .cal>.sem{align-items:center;justify-content:center}
 .cal>.cg{background:rgba(79,214,160,.14)}.cal>.cp{background:rgba(255,141,141,.14)}.cal .hors{opacity:.4}
 .cal .jn{color:var(--doux);font-weight:600}.cal .vv{font:700 16px Sora,system-ui,sans-serif}.cal .nb{font-size:12px;color:var(--doux)}
-@media (max-width:1100px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.sc:nth-child(4){border-left:0}.sc:nth-child(n+4){border-top:1px solid var(--ligne)}.mcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.sc,.sc:nth-child(4){border-left:1px solid var(--ligne);border-top:1px solid var(--ligne)}.sc:nth-child(odd){border-left:0}.mcards{grid-template-columns:repeat(2,minmax(0,1fr))}.ptl{padding:14px}.big{font-size:23px}}
+@media (max-width:1100px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.mcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.sc{padding:12px}.sc table{font-size:11.5px}.sc table td,.sc table th{padding-left:2px;padding-right:2px}.mcards{grid-template-columns:repeat(2,minmax(0,1fr))}.ptl{padding:14px}.big{font-size:23px}}
 
 /* trades + fenêtre de détail */
 .lt{grid-template-columns:minmax(120px,1.3fr) 92px 70px 100px 120px;padding:10px 12px;border-radius:12px}
@@ -135,6 +135,17 @@ section,.kpi{border-radius:16px}
 .odet{background:var(--creux);border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;margin:2px 0 10px}
 @media (max-width:520px){.orow{grid-template-columns:minmax(70px,1fr) 56px 1fr 62px;gap:6px}}
 .gain{color:var(--gain)}.perte{color:var(--perte)}
+.pfg{display:grid;gap:14px}.pfrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pfb{background:var(--creux);border:1px solid var(--ligne);color:var(--texte);border-radius:12px;padding:9px 16px;font-weight:600;cursor:pointer}.pfb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pfc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:800px){.pfc{grid-template-columns:minmax(0,1fr)}}
+.pfk{background:var(--carte);border:2px solid var(--ligne);border-radius:16px;padding:14px 16px;text-align:left;color:var(--texte);cursor:pointer;font:inherit}.pfk[aria-pressed="true"]{border-color:var(--accent)}.pfk small{display:block;color:var(--doux)}.pfk b{font:700 24px Sora,system-ui,sans-serif;display:block;margin:4px 0}
+.pfn{font:700 26px Sora,system-ui,sans-serif}.pfsv{width:100%;height:auto;display:block}
+.pft{width:100%;border-collapse:collapse;font-size:13px}.pft th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);text-align:left;padding:8px;border-bottom:1px solid var(--ligne)}.pft td{padding:9px 8px;border-bottom:1px solid var(--ligne)}
+.pfw{overflow:auto}.pfi{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center;color:var(--doux);font-size:13px}.pft td,.pft th{text-align:left!important}.pft input,.pft select{margin:0}.pfi input{width:96px}
+.oig{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:14px}@media (max-width:900px){.oig{grid-template-columns:minmax(0,1fr)}}
+.oic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.oic>div{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:12px 14px}.oic small{color:var(--doux)}
+.cmp{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;margin:9px 0;font-size:13px}.cmp i{display:block;height:7px;border-radius:5px;background:var(--haut);overflow:hidden}.cmp u{display:block;height:100%;border-radius:5px}
+
 </style>
 <main>
 <div id="entree" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:380px;text-align:center">
@@ -217,6 +228,10 @@ section,.kpi{border-radius:16px}
 </div>
 
 <div class="vue" data-vue="trades" hidden><section><div class="rang entre"><h2 id="titreTrades">Trades</h2><button id="bOrdre"></button></div><div class="rang entre"><div class="fres" id="fResBar"><button data-r="gain" aria-pressed="false">↗ Gagnants</button><button data-r="be" aria-pressed="false">— BE</button><button data-r="perte" aria-pressed="false">↘ Perdants</button></div><small>Cliquez sur un trade pour voir tout son détail et ses captures.</small></div><div class="listeC" id="liste"></div><div><button id="bPlus" hidden>Afficher plus</button></div></section></div>
+<div class="vue" data-vue="propfirm" hidden id="pfVue"></div>
+<div class="vue" data-vue="sentiment" hidden><section><div class="rang entre"><div><h2>Options Intelligence</h2><small style="color:var(--doux)">Risk-on / risk-off : l'état du marché en un coup d'œil, calculé à partir de données publiques.</small></div><button id="oiRaf">Actualiser</button></div><div id="oiEtat" style="color:var(--doux)"></div></section><div id="oiCorps"></div>
+<section><h2>Banques centrales</h2><small style="color:var(--doux)">Taux et orientation à mettre à jour à la main (changez le taux ou l'orientation : c'est enregistré). Valeurs de départ relevées le 24 déc. 2026.</small><div class="pfw"><table class="pft"><tr><th>Banque</th><th>Taux directeur</th><th>Orientation</th><th>Score</th></tr><tbody id="oiBanques"></tbody></table></div></section>
+<section><div class="rang entre"><h2>COT · Net non-commerciaux</h2><small id="oiCotDate" style="color:var(--doux)"></small></div><small style="color:var(--doux)">Positions nettes des gros spéculateurs (CFTC), vues du côté de la paire. IND. 3 = position par rapport aux 3 dernières années (0 = très vendeur, 100 = très acheteur).</small><div class="pfw"><table class="pft"><tr><th>Paire</th><th>Net</th><th>Δ 1 S</th><th>Ind. 3</th></tr><tbody id="oiCot"></tbody></table></div></section></div>
 <div class="vue" data-vue="calcul" hidden><section><h2>Calculateur de lot</h2>
 <form id="fCalc" onsubmit="return false" style="display:grid;gap:12px;max-width:640px">
   <div class="cdeux"><label>Paire de devises<input id="cPaire" list="paires" placeholder="EURUSD, XAUUSD…" autocomplete="off"></label>
@@ -846,24 +861,28 @@ function champsForm(t){
 }
 
 /* ---- Onglets et commandes ---- */
-const MENU={"Journal de trading":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses",plan:"Plan de trading",calcul:"Calculateur de lot",opportunites:"Macroéconomie"},"Autres rubriques":{stats:"Stats champs perso",erreurs:"Erreurs",mouvements:"Dépôts et retraits",connexions:"Connexions MT4/MT5",exports:"Exports",sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
-const TABS=[["tableau","Tableau de bord"],["trades","Trades"],["analyses","Analyses"],["plan","Plan de trading"],["stats","Stats champs perso"],["erreurs","Erreurs"],["mouvements","Dépôt/Retrait"]];
+const JOURNAL=[["tableau","Tableau de bord"],["trades","Trades"],["symboles","Symboles"],["analyses","Analyses"],["plan","Plan de trading"],["stats","Stats champs perso"],["erreurs","Erreurs"],["mouvements","Dépôts/retraits"],["connexions","Connexions"],["exports","Exports"]];
+const JKEYS=JOURNAL.map(x=>x[0]);
+const MENU={"Plateforme":{journal:"Journal de trading",propfirm:"Prop firm",sentiment:"Options Intelligence",opportunites:"Macroéconomie",calcul:"Calculateur de lot"},"Mon compte":{sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
 function majPTL(v){
-  const ok=new Set(Object.values(lecture?MENU_L:MENU).flatMap(o=>Object.keys(o)));
-  $("ptl").hidden=!(TABS.some(t=>t[0]===v)||v==="symboles");
-  $("ptlTabs").innerHTML=TABS.filter(t=>t[0]==="tableau"&&ok.has(t[0])).map(([k,n])=>`<button role="tab" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
+  const T=lecture?Object.entries(MENU_L).flatMap(([,o])=>Object.entries(o)):JOURNAL;
+  $("ptl").hidden=!T.some(t=>t[0]===v);
+  $("ptlTabs").innerHTML=T.map(([k,n])=>`<button role="tab" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
   $("ptlSous").textContent=`${NOMS_COMPTE[compte]}${exemple?" · exemple fictif":""}`;
 }
 $("ptlTabs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v){aller(b.dataset.v);window.scrollTo(0,0)}};
 let invite=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e});
 $("bInstall").onclick=async()=>{if(invite){invite.prompt();invite=null}else dire("Pour installer l'application : dans Chrome ou Edge, cliquez sur l'icône d'installation à droite de la barre d'adresse. Sur iPhone : Partager, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮, puis « Installer l'application ».")};
 function aller(v){
+  if(v==="journal")v="tableau";
   $("visio").hidden=true;fermerFiche();majPTL(v);
-  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).filter(([k])=>k!=="opportunites"||reglages.macro).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join("")).join("");
+  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).filter(([k])=>k!=="opportunites"||reglages.macro).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v||(k==="journal"&&JKEYS.includes(v))}">${n}</button>`).join("")).join("");
   if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
   for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
   if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalProp").value=reglages.capitalProp;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be;$("rMacro").checked=!!reglages.macro}
   if(v==="opportunites"){rendreOpp();majOpp(false)}
+  if(v==="propfirm")rendrePF();
+  if(v==="sentiment"){rendreOI();majOI(false);majCot(false)}
   if(v==="calcul"){if(!$("cCompte").value)$("cCompte").value=capital()}
   if(v==="profil")remplirProfil();if(v==="partage")rendrePartages();
 }
@@ -880,7 +899,7 @@ $("anM").onclick=()=>{annee--;rendre()};$("anP").onclick=()=>{annee++;rendre()};
 const bouger=n=>{moisCal=new Date(moisCal.getFullYear(),moisCal.getMonth()+n,1);rendre()};
 $("moM").onclick=()=>bouger(-1);$("moP").onclick=()=>bouger(1);
 $("moA").onclick=()=>{moisCal=new Date(new Date().getFullYear(),new Date().getMonth(),1);rendre()};
-$("compte").onchange=e=>{compte=e.target.value;exemple=null;limite=50;$("ajout").hidden=true;dire("");rendre();const a=document.querySelector("#ptlTabs [aria-pressed=true]");majPTL(a?a.dataset.v:"tableau")};
+$("compte").onchange=e=>{compte=e.target.value;exemple=null;limite=50;$("ajout").hidden=true;dire("");rendre();const a=document.querySelector("#ptlTabs [aria-pressed=true]");majPTL(a?a.dataset.v:"tableau");if(!$("pfVue").hidden)rendrePF()};
 $("bPlus").onclick=()=>{limite+=100;rendre()};
 
 /* ---- Enregistrement ---- */
@@ -1223,6 +1242,236 @@ async function afficherPartage(FS,dbx,token){
   }catch(e){$("etat").textContent="Ce lien de partage n'existe plus ou n'est pas valide."}
   aller("tableau");rendre();
 }
+
+/* ---- Plateforme : Prop firm ---- */
+const PFR={
+  FTMO:{"2":{nom:"2 étapes",ph:[10,5],jour:5,max:10,min:4,best:0,split:90,remb:1,frais:{10000:89,25000:250,50000:345,100000:540,200000:1080}},
+        "1":{nom:"1 étape",ph:[10],jour:3,max:10,min:0,best:50,split:90,remb:1,frais:{10000:99,25000:270,50000:400,100000:600,200000:1180}}},
+  FundedNext:{"2":{nom:"Stellar 2 étapes",ph:[8,5],jour:5,max:10,min:5,best:0,split:80,remb:0,frais:{10000:69,25000:149,50000:249,100000:549,200000:999}},
+        "1":{nom:"Stellar 1 étape",ph:[10],jour:3,max:6,min:2,best:0,split:80,remb:0,frais:{10000:79,25000:169,50000:299,100000:599,200000:1099}}}
+};
+const PF=lsGet("diapolo_pf",null)||{firm:"FTMO",step:"2",size:100000,risk:null,strat:"auto",src:"backtest",rebuy:false,tab:"tout",payJ:14,frais:{}};
+const pfSauve=()=>lsSet("diapolo_pf",PF);
+function pfTrades(){
+  const l=exemple?exemple:[...trades.values()].filter(t=>(t.compte||"reel")===PF.src);
+  return l;
+}
+function pfSerie(){
+  const all=pfTrades();const st=[...new Set(all.map(t=>t.strategie).filter(Boolean))];
+  let s=PF.strat;if(s==="auto")s=st.find(x=>/double/i.test(x))||"";
+  const l=all.filter(t=>!s||t.strategie===s).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  return {l:l.map(t=>({d:t.date,r:t.profit/(t.risque>0?t.risque:reglages.risque),rp:t.rpct})),st,s};
+}
+function simPF(L,c,o){
+  const ph=[],eq=[],ev=[];let fees=o.fee,pay=0,nPay=0,p=0,bal=0,jours=new Set,cur=null,dS=0,dg={},i0=o.s||0,d0=null,lastPay=null,ok0=true,fin=false,echec=false;
+  const size=o.size,jd=s=>Date.parse(s.slice(0,10));
+  const ferme=(ok,i,d)=>{ph.push({p:p,ok,i0,i1:i,d0:d0||d,d1:d,t:i-i0+1,j:Math.max(1,Math.round((jd(d)-jd(d0||d))/864e5)+1)})};
+  for(let i=o.s||0;i<L.length;i++){
+    const t=L[i],day=t.d.slice(0,10);if(!d0)d0=day;
+    if(day!==cur){cur=day;dS=bal}
+    const g=t.r*o.risk;bal+=g;jours.add(day);dg[day]=(dg[day]||0)+g;
+    eq.push({i,b:bal,p:p});
+    if(bal<=-c.max||bal-dS<=-c.jour){
+      ferme(false,i,day);ev.push({i,k:"x",p:p});echec=true;
+      if(o.rebuy){fees+=o.fee;p=0;bal=0;jours=new Set;dg={};cur=null;i0=i+1;d0=null;lastPay=null;nPay=nPay;echec=false;continue}
+      break}
+    if(p<c.ph.length){
+      const best=!c.best||Math.max(...Object.values(dg))<=bal*c.best/100;
+      if(bal>=c.ph[p]&&jours.size>=c.min&&best){
+        ferme(true,i,day);ev.push({i,k:"p",p:p});p++;bal=0;jours=new Set;dg={};cur=null;i0=i+1;d0=null;
+        if(p===c.ph.length){lastPay=day;fin=true;d0=null}}
+    }else if(lastPay&&(jd(day)-jd(lastPay))/864e5>=o.payJ&&bal>0&&(!c.best||Math.max(...Object.values(dg))<=bal*c.best/100)){
+      const m=bal/100*size*c.split/100;pay+=m;nPay++;if(nPay===1&&c.remb)pay+=o.fee;
+      ev.push({i,k:"$",m,p});bal=0;dg={};cur=null;lastPay=day;
+    }
+  }
+  const last=L.length-1;
+  if(!echec&&!(p>=c.ph.length&&!ph.length)&&i0<=last&&(o.s||0)<=last){
+    if(p<c.ph.length||fin){const dd=L[last].d.slice(0,10);if(d0||p<c.ph.length)ph.push({p,ok:null,i0,i1:last,d0:d0||dd,d1:dd,t:last-i0+1,j:Math.max(1,Math.round((jd(dd)-jd(d0||dd))/864e5)+1)})}
+  }
+  return {ph,eq,ev,fees,pay,nPay,net:pay-fees,fin,echec,p};
+}
+function pfConfig(){
+  const c={...PFR[PF.firm][PF.step]};const fee=+(PF.frais[PF.firm+PF.step+PF.size]??c.frais[PF.size]);return {c,fee};
+}
+function pfLancer(risk,extra){const {l}=pfSerie(),{c,fee}=pfConfig();return simPF(l,c,{risk,size:PF.size,fee,payJ:PF.payJ,rebuy:PF.rebuy,...extra})}
+const mediane=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function pfSvg(r,tab){
+  const W=900,H=300,m={l:46,r:12,t:12,b:24};const {c}=pfConfig();
+  let eq=r.eq;if(tab!=="tout")eq=eq.filter(e=>e.p===(tab==="f"?c.ph.length:+tab));
+  if(!eq.length)return `<div style="color:var(--doux);padding:30px;text-align:center">Aucune donnée pour cet onglet.</div>`;
+  const i0=eq[0].i,i1=eq[eq.length-1].i||1,tmax=Math.max(...c.ph);
+  const ys=eq.map(e=>e.b);let hi=Math.max(tmax+1,...ys),lo=Math.min(-c.max-1,...ys);
+  const X=i=>m.l+(i-i0)/Math.max(1,i1-i0)*(W-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  const col=["#2e90ff","#f5b94a","#4fd6a0"];
+  let s=`<svg class="pfsv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution du compte prop firm simulé">`;
+  for(const v of [lo,0,hi].map(x=>Math.round(x)))s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ligne)" stroke-dasharray="3 4"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--doux)">${v}%</text>`;
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(-c.max)}" y2="${Y(-c.max)}" stroke="var(--perte)" stroke-dasharray="6 4"/><text x="${W-m.r}" y="${Y(-c.max)-4}" text-anchor="end" font-size="11" fill="var(--perte)">Perte max −${c.max}%</text>`;
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(tmax)}" y2="${Y(tmax)}" stroke="var(--gain)" stroke-dasharray="6 4"/><text x="${m.l+4}" y="${Y(tmax)-4}" font-size="11" fill="var(--gain)">Objectif +${tmax}%</text>`;
+  let seg=[],cp=null;const cc=p=>p>=c.ph.length?col[2]:col[p],pay=new Set(r.ev.filter(v=>v.k==="$").map(v=>v.i));const flush=()=>{if(seg.length>1)s+=`<polyline fill="none" stroke="${cc(cp)}" stroke-width="2" points="${seg.join(" ")}"/>`;seg=[]};
+  for(const e of eq){if(cp!==e.p){flush();cp=e.p}seg.push(X(e.i).toFixed(1)+","+Y(e.b).toFixed(1));if(pay.has(e.i))flush()}flush();
+  for(const v of r.ev){if(v.i<i0||v.i>i1)continue;const e=eq.find(q=>q.i===v.i);if(!e)continue;
+    if(v.k==="$")s+=`<circle cx="${X(v.i)}" cy="${Y(e.b)}" r="5" fill="var(--gain)"/><text x="${X(v.i)}" y="${Y(e.b)-9}" text-anchor="middle" font-size="11" fill="var(--gain)">$</text>`;
+    else if(v.k==="x")s+=`<circle cx="${X(v.i)}" cy="${Y(e.b)}" r="5" fill="var(--perte)"/>`;
+    else s+=`<circle cx="${X(v.i)}" cy="${Y(e.b)}" r="4" fill="#fff" stroke="${cc(v.p)}" stroke-width="2"/>`}
+  return s+`<text x="${m.l}" y="${H-6}" font-size="11" fill="var(--doux)">Trade n°${i0+1}</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--doux)">Trade n°${i1+1}</text></svg>`;
+}
+function rendrePF(){
+  const el=$("pfVue"),{l,st,s}=pfSerie(),{c,fee}=pfConfig();
+  const nomP=i=>i<c.ph.length?"Phase "+(i+1):"Financé";
+  if(!l.length){el.innerHTML=`<section><h2>Prop firm</h2><div>Aucun trade dans ce compte${s?` pour la stratégie « ${esc(s)} »`:""}. Choisissez un autre compte ci-dessous.</div><div class="pfrow" style="margin-top:10px">${["backtest","reel","prop"].map(k=>`<button class="pfb" data-pf="src" data-v="${k}" aria-pressed="${PF.src===k}">${NOMS_COMPTE[k]}</button>`).join("")}</div></section>`;return}
+  const rp=mediane(l.map(t=>t.rp).filter(x=>x>0))||1,reel=Math.round(rp*100)/100;
+  const cand=[0.25,0.5,0.75,1,1.5,2];const res=cand.map(k=>({k,r:pfLancer(k)}));
+  const reco=res.slice().sort((a,b)=>b.r.net-a.r.net)[0].k,risk=PF.risk??reco;
+  const r=pfLancer(risk),eur=x=>(x<0?"−":"")+"$"+nf(Math.abs(Math.round(x)),0);
+  const cartes=[["Plus prudent",0.25,""],["Conseillé ★",reco,"Meilleur gain net sur votre historique"],["Mon risque réel",reel,"Médiane de vos trades"]];
+  const dep=l.length;
+  const statut=r.fin&&!r.echec?`Payé ${r.nPay} fois${r.nPay?", compte encore actif":" (aucun payout encore)"}`:r.echec?"Compte perdu":"Challenge non terminé sur cet historique";
+  // départs
+  let n1=0,n2=0,tot=0,j1=[],t1=[],jt=[],tt=[];
+  for(let a=0;a<dep;a+=1){const q=simPF(l,c,{risk,size:PF.size,fee,payJ:99999,rebuy:false,s:a});tot++;
+    if(q.ph[0]&&q.ph[0].ok){n1++;j1.push(q.ph[0].j);t1.push(q.ph[0].t)}
+    const done=q.ph.filter(x=>x.ok).length>=c.ph.length;if(done){n2++;jt.push(q.ph.slice(0,c.ph.length).reduce((x,y)=>x+y.j,0));tt.push(q.ph.slice(0,c.ph.length).reduce((x,y)=>x+y.t,0))}}
+  const pc=(a,b)=>b?Math.round(100*a/b):0;
+  const rows=r.ph.filter(x=>PF.tab==="tout"||(PF.tab==="f"?x.p>=c.ph.length:x.p===+PF.tab));
+  const tabs=[["tout","Tout"],...c.ph.map((_,i)=>[String(i),"Phase "+(i+1)]),["f","Financé"]];
+  const dur=x=>x.j+" j";
+  el.innerHTML=`<section><div class="rang entre"><div><h2>Simulateur prop firm</h2><small style="color:var(--doux)">Rejoue votre historique de trades sur un compte financé. Estimation : les règles réelles ont des détails que ce simulateur ne couvre pas.</small></div></div>
+  <div class="pfg" style="margin-top:12px">
+   <div class="pfrow"><b style="min-width:80px">Prop firm</b>${Object.keys(PFR).map(k=>`<button class="pfb" data-pf="firm" data-v="${k}" aria-pressed="${PF.firm===k}">${k}</button>`).join("")}
+     <span style="width:14px"></span>${["1","2"].map(k=>`<button class="pfb" data-pf="step" data-v="${k}" aria-pressed="${PF.step===k}">${k==="1"?"1 étape":"2 étapes"}</button>`).join("")}</div>
+   <div class="pfrow"><b style="min-width:80px">Compte</b>${[10000,25000,50000,100000,200000].map(k=>`<button class="pfb" data-pf="size" data-v="${k}" aria-pressed="${PF.size===k}">${nf(k/1000,0)}k</button>`).join("")}
+     <label class="pfi">Frais $<input type="number" min="0" step="1" data-pfi="frais" value="${fee}"></label></div>
+   <div class="pfrow"><b style="min-width:80px">Données</b>${["backtest","reel","prop"].map(k=>`<button class="pfb" data-pf="src" data-v="${k}" aria-pressed="${PF.src===k}">${NOMS_COMPTE[k]}</button>`).join("")}
+     <label class="pfi">Stratégie <select data-pfi="strat" style="width:auto"><option value="auto"${PF.strat==="auto"?" selected":""}>Auto${s?" ("+esc(s)+")":""}</option><option value=""${PF.strat===""?" selected":""}>Toutes</option>${st.map(x=>`<option value="${esc(x)}"${PF.strat===x?" selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
+   <small style="color:var(--doux)">${esc(PF.firm)} ${c.nom} · objectifs ${c.ph.map(x=>x+"%").join(" puis ")} · perte du jour ${c.jour}% · perte max ${c.max}% (fixe) · jours minimum ${c.min} · partage ${c.split}%${c.best?` · meilleur jour ≤ ${c.best}% du profit`:""} · frais indicatifs, modifiables · ${dep} trades analysés</small>
+   <div><b>Risque par trade</b><div class="pfc" style="margin-top:8px">${cartes.map(([n,v,d])=>`<button class="pfk" data-pf="risk" data-v="${v}" aria-pressed="${Math.abs(risk-v)<1e-9}"><small>${n}</small><b>${nf(v,2)} %</b><small>${d}</small></button>`).join("")}</div>
+     <div class="pfrow" style="margin-top:8px"><label class="pfi">Autre risque %<input type="number" min="0.05" max="5" step="0.05" data-pfi="risk" value="${risk}"></label>
+     <label class="pfi"><input type="checkbox" data-pfi="rebuy" ${PF.rebuy?"checked":""} style="width:auto"> Racheter un challenge après un échec</label>
+     <label class="pfi">Payout tous les <input type="number" min="1" max="60" data-pfi="payJ" value="${PF.payJ}" style="width:64px"> jours</label></div></div>
+  </div></section>
+  <section><div class="rang entre"><div><div class="pfn ${r.net>=0?"gain":"perte"}">${eur(r.net)}</div><small style="color:var(--doux)">Gain net, frais déduits (${eur(r.pay)} reçus − ${eur(r.fees)} de frais)</small></div><div><b>${statut}</b></div></div>
+   <div class="ok3" style="margin:12px 0"><div><small>Payouts</small><b>${r.nPay}</b></div><div><small>Positions prises</small><b>${r.eq.length}</b></div><div><small>${esc(nomP(r.p<c.ph.length?r.p:c.ph.length))} atteinte</small><b>${r.fin?"Oui":"Pas encore"}</b></div></div>
+   <div class="tabs" role="tablist" style="margin-bottom:8px">${tabs.map(([k,n])=>`<button role="tab" data-pf="tab" data-v="${k}" aria-pressed="${PF.tab===k}">${n}</button>`).join("")}</div>
+   ${pfSvg(r,PF.tab)}
+   <div class="pfrow" style="font-size:12px;color:var(--doux)"><span style="color:#2e90ff">● Phase 1</span>${c.ph.length>1?`<span style="color:#f5b94a">● Phase 2</span>`:""}<span style="color:#4fd6a0">● Financé</span><span>○ phase validée</span><span class="gain">● $ payout</span><span class="perte">● compte perdu</span></div>
+   <div class="pfw" style="margin-top:12px"><table class="pft"><tr><th>Étape</th><th>Résultat</th><th>Durée</th><th>Trades</th><th>Période</th></tr>
+   ${rows.map(x=>`<tr><td>${nomP(x.p)}</td><td>${x.ok===true?'<span class="gain">Validée</span>':x.ok===false?'<span class="perte">Échec</span>':"En cours"}</td><td>${dur(x)}</td><td>${x.t}</td><td>${esc(x.d0)} → ${esc(x.d1)}</td></tr>`).join("")||`<tr><td colspan="5" style="color:var(--doux)">Rien à afficher.</td></tr>`}</table></div></section>
+  <section><h2>Et en commençant à une autre date ?</h2>
+   <div>La phase 1 aurait été réussie en commençant à <b>${n1} date${n1>1?"s":""} sur ${tot}</b> de votre journal (${pc(n1,tot)} %).${j1.length?` Durée médiane : <b>${Math.round(mediane(j1))} jours</b>, ${Math.round(mediane(t1))} trades.`:""}</div>
+   <div style="margin-top:6px">Le challenge complet aurait été validé pour <b>${n2} date${n2>1?"s":""} sur ${tot}</b> (${pc(n2,tot)} %).${jt.length?` Durée médiane : <b>${Math.round(mediane(jt))} jours</b>, ${Math.round(mediane(tt))} trades.`:""}</div></section>
+  <section><h2>Comparer les prop firms</h2><small style="color:var(--doux)">Même risque (${nf(risk,2)} %), même historique, compte ${nf(PF.size/1000,0)}k.</small>
+   <div class="pfw"><table class="pft"><tr><th>Prop firm</th><th>Étapes</th><th>Validé</th><th>Durée</th><th>Payouts</th><th>Net</th></tr>
+   ${Object.keys(PFR).flatMap(f=>Object.keys(PFR[f]).map(k=>{const cc=PFR[f][k],fe=+(PF.frais[f+k+PF.size]??cc.frais[PF.size]);const q=simPF(l,cc,{risk,size:PF.size,fee:fe,payJ:PF.payJ,rebuy:PF.rebuy});
+     const d=q.ph.filter(x=>x.ok).slice(0,cc.ph.length);const v=d.length>=cc.ph.length;
+     return `<tr><td><b>${f}</b></td><td>${cc.nom}</td><td>${v?'<span class="gain">Oui</span>':'<span class="perte">Non</span>'}</td><td>${v?d.reduce((a,b)=>a+b.j,0)+" j":"—"}</td><td>${q.nPay}</td><td class="${q.net>=0?"gain":"perte"}">${eur(q.net)}</td></tr>`})).join("")}</table></div></section>`;
+}
+$("pfVue").onclick=e=>{const b=e.target.closest("[data-pf]");if(!b)return;const k=b.dataset.pf,v=b.dataset.v;
+  if(k==="size")PF.size=+v;else if(k==="risk")PF.risk=+v;else PF[k]=v;pfSauve();rendrePF()};
+$("pfVue").onchange=e=>{const i=e.target.dataset.pfi;if(!i)return;const t=e.target;
+  if(i==="frais")PF.frais[PF.firm+PF.step+PF.size]=Math.max(0,+t.value||0);
+  else if(i==="risk")PF.risk=Math.min(5,Math.max(.05,+t.value||1));
+  else if(i==="rebuy")PF.rebuy=t.checked;else if(i==="payJ")PF.payJ=Math.min(60,Math.max(1,+t.value||14));
+  else PF[i]=t.value;pfSauve();rendrePF()};
+
+/* ---- Plateforme : Options Intelligence ---- */
+const NB_BANQUES=[["Royaume-Uni","BoE","BoE",4.00,"+25 pb · 5 nov. 2026","Hawkish"],["Nouvelle-Zélande","RBNZ","RBNZ",3.00,"+25 pb · 10 déc. 2026","Hawkish"],["États-Unis","Fed","Fed",4.25,"+25 pb · 10 déc. 2026","Hawkish"],["Zone euro","BCE","BCE",2.90,"+25 pb · 23 déc. 2026","Hawkish"],["Japon","BoJ","BoJ",1.25,"+25 pb · 24 sept. 2026","Hawkish"],["Canada","BoC","BoC",2.75,"+25 pb · 10 déc. 2026","Hawkish"],["Suisse","BNS","BNS",0.00,"−25 pb · 20 juin 2025","Neutre"],["Australie","RBA","RBA",4.85,"+25 pb · 4 nov. 2026","Hawkish"]];
+const BIAIS={Hawkish:70,Neutre:0,Dovish:-70};
+const COT_CODES={EUR:"099741",GBP:"096742",JPY:"097741",CHF:"092741",CAD:"090741",AUD:"232741",NZD:"112741"};
+const COT_PAIRES=[["EURUSD","EUR",1],["GBPUSD","GBP",1],["USDJPY","JPY",-1],["USDCHF","CHF",-1],["USDCAD","CAD",-1],["AUDUSD","AUD",1],["NZDUSD","NZD",1]];
+let oi=lsGet("diapolo_oi",null),oiCot=lsGet("diapolo_cot",null),oiEnCours=false,banques=lsGet("diapolo_banques",null)||NB_BANQUES.map(b=>({p:b[0],n:b[1],c:b[2],t:b[3],m:b[4],b:b[5]}));
+const PROX=[u=>u,u=>"https://corsproxy.io/?url="+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
+async function lireTexte(url,ms=10000){
+  const t=PROX.map(async p=>{const c=new AbortController(),h=setTimeout(()=>c.abort(),ms);try{const r=await fetch(p(url),{signal:c.signal});if(!r.ok)throw 0;const x=await r.text();if(!x||x.length<20)throw 0;return x}finally{clearTimeout(h)}});
+  return Promise.any(t);
+}
+async function yahoo(sym){
+  const q=encodeURIComponent(sym),m=new Map();
+  for(const h of ["query1","query2"]){try{
+    const j=JSON.parse(await lireTexte(`https://${h}.finance.yahoo.com/v8/finance/chart/${q}?interval=1d&range=1y`)),r=j.chart.result[0];
+    r.timestamp.forEach((ts,i)=>{const v=r.indicators.quote[0].close[i];if(v>0)m.set(new Date(ts*1000).toISOString().slice(0,10),v)});
+    if(m.size>30)return m}catch(e){}}
+  return null;
+}
+async function audchf(){
+  try{const d=new Date(Date.now()-380*864e5).toISOString().slice(0,10);
+    for(const b of ["https://api.frankfurter.dev/v1/","https://api.frankfurter.app/"]){try{const r=await fetch(`${b}${d}..?base=AUD&symbols=CHF`);if(!r.ok)continue;const j=await r.json(),m=new Map();for(const [k,v] of Object.entries(j.rates))m.set(k,v.CHF);if(m.size>30)return m}catch(e){}}}catch(e){}
+  return yahoo("AUDCHF=X");
+}
+const cl01=x=>Math.max(0,Math.min(100,x));
+function lisse(m,dates){const o=[];let last=null;for(const d of dates){if(m.has(d))last=m.get(d);o.push(last)}return o}
+function moyenne(a,i,n){let s=0,k=0;for(let j=Math.max(0,i-n+1);j<=i;j++)if(a[j]!=null){s+=a[j];k++}return k?s/k:null}
+async function majOI(force){
+  if(oiEnCours)return;if(!force&&oi&&Date.now()-oi.t<36e5){rendreOI();return}
+  oiEnCours=true;$("oiEtat").textContent="Chargement des marchés…";
+  const [vx,v3,sp,hy,lq,sy,tl,bt,ac,pc]=await Promise.all([yahoo("^VIX"),yahoo("^VIX3M"),yahoo("^GSPC"),yahoo("HYG"),yahoo("LQD"),yahoo("SPY"),yahoo("TLT"),yahoo("BTC-USD"),audchf(),
+    lireTexte("https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/totalpc.csv").catch(()=>null)]);
+  const ref=vx||sp;const dates=ref?[...ref.keys()].sort().slice(-260):[];
+  const S={vx:vx&&lisse(vx,dates),v3:v3&&lisse(v3,dates),sp:sp&&lisse(sp,dates),hy:hy&&lisse(hy,dates),lq:lq&&lisse(lq,dates),sy:sy&&lisse(sy,dates),tl:tl&&lisse(tl,dates),bt:bt&&lisse(bt,dates),ac:ac&&lisse(ac,dates)};
+  const ratio=(a,b)=>a&&b?a.map((x,i)=>x&&b[i]?x/b[i]:null):null;
+  const HL=ratio(S.hy,S.lq),ST=ratio(S.sy,S.tl),VS=ratio(S.vx,S.v3);
+  const comp=[
+    ["Volatilité (VIX)",S.vx,(a,i)=>a[i]==null?null:cl01(100-(a[i]-12)*5),a=>a?"VIX "+nf(a[a.length-1],1):""],
+    ["Structure du VIX",VS,(a,i)=>a[i]==null?null:cl01((1.1-a[i])/.3*100),a=>a?"VIX/VIX3M "+nf(a[a.length-1],2):""],
+    ["Tendance actions",S.sp,(a,i)=>{const m=moyenne(a,i,125);return a[i]==null||!m?null:cl01(50+(a[i]/m-1)*500)},a=>{const m=a&&moyenne(a,a.length-1,125);return m?nf((a[a.length-1]/m-1)*100,1)+" % vs MM125":""}],
+    ["Appétit crédit (HYG/LQD)",HL,(a,i)=>{const m=moyenne(a,i,50);return a[i]==null||!m?null:cl01(50+(a[i]/m-1)*2500)},a=>{const m=a&&moyenne(a,a.length-1,50);return m?nf((a[a.length-1]/m-1)*100,2)+" % vs MM50":""}],
+    ["AUD/CHF",S.ac,(a,i)=>{const m=moyenne(a,i,50);return a[i]==null||!m?null:cl01(50+(a[i]/m-1)*1700)},a=>{const m=a&&moyenne(a,a.length-1,50);return m?nf((a[a.length-1]/m-1)*100,2)+" % vs MM50":""}],
+    ["Actions vs obligations",ST,(a,i)=>{const m=moyenne(a,i,50);return a[i]==null||!m?null:cl01(50+(a[i]/m-1)*1000)},a=>{const m=a&&moyenne(a,a.length-1,50);return m?nf((a[a.length-1]/m-1)*100,2)+" % vs MM50":""}],
+    ["Put/call",null],
+    ["Momentum crypto (BTC)",S.bt,(a,i)=>i<30||a[i]==null||a[i-30]==null?null:cl01(50+(a[i]/a[i-30]-1)*250),a=>a&&a.length>30&&a[a.length-31]?nf((a[a.length-1]/a[a.length-31]-1)*100,1)+" % sur 30 j":""]
+  ];
+  let pcv=null;if(pc){const ls=pc.trim().split(/\r?\n/).filter(x=>/^\d{1,2}\/\d{1,2}\/\d{2,4}|^\d{4}-/.test(x.trim()));const f=ls.length?ls[ls.length-1].split(","):null;if(f){const x=f.map(parseFloat).filter(y=>y>0.2&&y<3);pcv=x.length?x[x.length-1]:null}}
+  const lignes=comp.map((c,k)=>{
+    if(c[0]==="Put/call")return pcv?{n:c[0],s:Math.round(cl01((1.2-pcv)/.5*100)),i:"ratio "+nf(pcv,2)}:{n:c[0],s:null};
+    if(!c[1])return {n:c[0],s:null};const i=dates.length-1;let s=c[2](c[1],i);return s==null?{n:c[0],s:null}:{n:c[0],s:Math.round(s),i:c[3](c[1])}});
+  const hist=[];const lis=comp.filter(c=>c[1]);
+  for(let i=0;i<dates.length;i++){const v=lis.map(c=>c[2](c[1],i)).filter(x=>x!=null);hist.push(v.length>=2?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null)}
+  const dispo=lignes.filter(x=>x.s!=null);
+  oiEnCours=false;
+  if(!dispo.length){$("oiEtat").textContent="Les données de marché sont indisponibles (connexion ou sources bloquées). Réessayez plus tard.";if(oi)rendreOI();return}
+  oi={t:Date.now(),lignes,hist:hist.map((v,i)=>[dates[i],v]).filter(x=>x[1]!=null),score:Math.round(dispo.reduce((a,b)=>a+b.s,0)/dispo.length),n:dispo.length};
+  lsSet("diapolo_oi",oi);rendreOI();
+}
+async function majCot(force){
+  if(!force&&oiCot&&Date.now()-oiCot.t<12*36e5){rendreOI();return}
+  try{
+    const codes=Object.values(COT_CODES).map(x=>`'${x}'`).join(",");
+    const u=`https://publicreporting.cftc.gov/resource/6dca-aqww.json?$select=cftc_contract_market_code,report_date_as_yyyy_mm_dd,noncomm_positions_long_all,noncomm_positions_short_all&$where=${encodeURIComponent(`cftc_contract_market_code in(${codes}) AND report_date_as_yyyy_mm_dd > '${new Date(Date.now()-3.1*365*864e5).toISOString().slice(0,10)}'`)}&$order=report_date_as_yyyy_mm_dd DESC&$limit=2000`;
+    const rows=JSON.parse(await lireTexte(u.replace(/ /g,"%20"),15000));const out={};
+    for(const [d,code] of Object.entries(COT_CODES)){const r=rows.filter(x=>x.cftc_contract_market_code===code).map(x=>({d:x.report_date_as_yyyy_mm_dd.slice(0,10),n:+x.noncomm_positions_long_all-+x.noncomm_positions_short_all}));if(r.length>2)out[d]=r}
+    if(Object.keys(out).length){oiCot={t:Date.now(),d:out};lsSet("diapolo_cot",oiCot)}
+  }catch(e){}
+  rendreOI();
+}
+function jauge(s){
+  const a=Math.PI*(1-s/100),cx=110,cy=105,R=84,x=cx+R*.86*Math.cos(a),y=cy-R*.86*Math.sin(a);
+  const arc=(a0,a1,c)=>{const p=t=>[cx+R*Math.cos(Math.PI*(1-t/100)),cy-R*Math.sin(Math.PI*(1-t/100))];const [x0,y0]=p(a0),[x1,y1]=p(a1);return `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="14"/>`};
+  return `<svg viewBox="0 0 220 125" style="width:100%;max-width:300px;display:block;margin:0 auto" role="img" aria-label="Jauge risk-on risk-off">${arc(0,20,"#e5484d")}${arc(20,40,"#f5834a")}${arc(40,60,"#f5b94a")}${arc(60,80,"#9bd45a")}${arc(80,100,"#37d197")}<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--texte)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--texte)"/></svg>`;
+}
+const libOI=s=>s<15?["RISK-OFF EXTRÊME","#e5484d"]:s<35?["RISK-OFF","#f5834a"]:s<50?["PRUDENT","#f5b94a"]:s<65?["NEUTRE","#f5b94a"]:s<85?["RISK-ON","#9bd45a"]:["RISK-ON FORT","#37d197"];
+function rendreOI(){
+  const el=$("oiCorps");
+  if(!oi){el.innerHTML="";}else{
+    const [lb,co]=libOI(oi.score),h=oi.hist,hv=k=>h.length>k?h[h.length-1-k][1]:null;
+    const carte=(t,v)=>{const l=v==null?null:libOI(v);return `<div><small>${t}</small><div class="pfn" style="color:${l?l[1]:"var(--doux)"}">${v==null?"—":v}</div><small>${l?l[0]:""}</small></div>`};
+    let ch="";if(h.length>5){const W=640,H=150,X=i=>8+i/(h.length-1)*(W-16),Y=v=>6+(100-v)/100*(H-12);
+      ch=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Score sur un an">${[20,50,80].map(v=>`<line x1="8" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ligne)" stroke-dasharray="3 4"/><text x="${W-8}" y="${Y(v)-3}" text-anchor="end" font-size="10" fill="var(--doux)">${v}</text>`).join("")}<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${h.map((p,i)=>X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}"/></svg>`}
+    const dispo=oi.lignes.filter(x=>x.s!=null).length;
+    el.innerHTML=`<div class="oig"><section style="text-align:center"><small style="color:var(--doux)">SCORE GLOBAL</small>${jauge(oi.score)}<div class="pfn" style="margin-top:-6px">${oi.score}</div><b style="color:${co};letter-spacing:.06em">${lb}</b><div><small style="color:var(--doux)">0 = risk-off extrême · 100 = risk-on fort</small></div></section>
+    <section><div class="oic">${carte("Il y a 1 sem.",hv(5))}${carte("Il y a 1 mois",hv(21))}<div><small>Indicateurs</small><div class="pfn">${dispo}/8</div><small>disponibles</small></div><div><small>Mise à jour</small><div style="font-weight:700;margin-top:6px">${esc(new Date(oi.t).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))}</div></div></div>
+    <div style="margin-top:12px"><small style="color:var(--doux)">Score sur 1 an</small>${ch||`<div style="color:var(--doux)">Historique indisponible.</div>`}</div></section></div>
+    <section><h2>Composants</h2>${oi.lignes.map(x=>`<div class="cmp"><span>${esc(x.n)}</span><i>${x.s==null?"":`<u style="width:${x.s}%;background:${libOI(x.s)[1]}"></u>`}</i><b>${x.s==null?"n/d":x.s}</b></div>${x.i?`<div style="margin:-6px 0 6px 160px;font-size:11px;color:var(--doux)">${esc(x.i)}</div>`:""}`).join("")}<small style="color:var(--doux)">Un composant « n/d » n'a pas pu être récupéré : le score est calculé avec les autres.</small></section>`;
+    $("oiEtat").textContent="";
+  }
+  $("oiBanques").innerHTML=banques.map((b,i)=>{const sc=BIAIS[b.b]??0;return `<tr><td><b>${esc(b.p)}</b><br><small style="color:var(--doux)">${esc(b.n)}</small></td><td><input type="number" step="0.05" value="${b.t}" data-bk="t" data-i="${i}" style="width:74px"> %<br><small style="color:var(--doux)">${esc(b.m)}</small></td><td><select data-bk="b" data-i="${i}" style="width:auto">${["Hawkish","Neutre","Dovish"].map(k=>`<option${b.b===k?" selected":""}>${k}</option>`).join("")}</select></td><td style="min-width:90px"><div class="cmp" style="grid-template-columns:1fr 34px;margin:0"><i style="position:relative"><u style="position:absolute;${sc>=0?"left:50%":"right:50%"};width:${Math.abs(sc)/2}%;background:${sc>0?"var(--gain)":sc<0?"var(--perte)":"var(--doux)"}"></u></i><b>${sc>0?"+":""}${sc}</b></div></td></tr>`}).join("");
+  let cot=`<tr><td colspan="4" style="color:var(--doux)">${oiCot===null?"Chargement ou source indisponible.":""}</td></tr>`;
+  if(oiCot&&oiCot.d)cot=COT_PAIRES.filter(p=>oiCot.d[p[1]]).map(([pr,dv,sg])=>{const r=oiCot.d[dv],n=r[0].n*sg,dl=(r[0].n-r[1].n)*sg,w=r.slice(0,156).map(x=>x.n*sg),mn=Math.min(...w),mx=Math.max(...w),ix=mx>mn?Math.round(100*(n-mn)/(mx-mn)):50;
+    return `<tr><td><b>${pr}</b></td><td class="${n>=0?"gain":"perte"}">${n>0?"+":""}${nf(n,0)}</td><td class="${dl>=0?"gain":"perte"}">${dl>0?"+":""}${nf(dl,0)}</td><td><div class="cmp" style="grid-template-columns:1fr 34px;margin:0"><i><u style="width:${ix}%;background:${ix>=50?"var(--gain)":"var(--perte)"}"></u></i><b>${ix}</b></div></td></tr>`}).join("")||cot;
+  $("oiCot").innerHTML=cot;
+  $("oiCotDate").textContent=oiCot&&oiCot.d&&oiCot.d.EUR?"Rapport du "+oiCot.d.EUR[0].d:"";
+}
+$("oiBanques").onchange=e=>{const i=+e.target.dataset.i,k=e.target.dataset.bk;if(isNaN(i)||!k)return;banques[i][k]=k==="t"?(+e.target.value||0):e.target.value;lsSet("diapolo_banques",banques);rendreOI()};
+$("oiRaf").onclick=()=>{majOI(true);majCot(true)};
 
 /* ---- Démarrage ---- */
 (async()=>{
