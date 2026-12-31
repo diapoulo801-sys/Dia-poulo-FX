@@ -180,6 +180,7 @@ section,.kpi{border-radius:16px}
     
   </div>
 </header>
+<div id="attente" style="display:none;position:fixed;inset:0;z-index:60;background:var(--bg);place-items:center;padding:20px;overflow:auto"><div style="max-width:420px;text-align:center"><h1 style="margin:0 0 6px">Diapolo <span style="color:var(--accent)">FX</span></h1><h2 id="atTitre" style="margin:14px 0 8px"></h2><p id="atTexte" style="color:var(--doux)"></p><p><small id="atMail" style="color:var(--doux)"></small></p><div class="rang" style="justify-content:center"><button id="atVerif" class="plein">Vérifier à nouveau</button><button id="atSortie">Se déconnecter</button></div></div></div>
 <div id="voile" hidden></div><div class="corps"><nav id="nav" aria-label="Menu"></nav><div class="contenu">
 <div class="ptl" id="ptl" hidden><div class="rang entre"><div><div class="ptl-t">Journal de trading</div><small id="ptlSous"></small></div>
   <div class="rang"><div class="seg" role="group" aria-label="Unité des statistiques"><button id="uR" aria-pressed="true" title="Chaque trade rapporté à son risque : un stop loss vaut −1R">R</button><button id="uP" aria-pressed="false" title="Chaque trade rapporté au capital">%</button></div>
@@ -196,7 +197,9 @@ section,.kpi{border-radius:16px}
   <label>Stratégie<select id="tStrat"></select></label>
   <label>Unité de temps<select id="tUt"><option value="">Non précisée</option><option>15 min</option><option>30 min</option><option>45 min</option><option>1h</option><option>2h</option><option>4h</option></select></label>
   <label>Prix d'entrée<input id="tPe" type="number" step="any"></label>
+  <label>Prix du stop (SL)<input id="tPs" type="number" step="any"></label>
   <label>Prix de sortie<input id="tPx" type="number" step="any"></label>
+  <div id="rAuto" style="grid-column:1/-1;color:var(--doux);font-size:13px"></div>
   <div style="grid-column:1/-1"><label>Risque (% du capital)<span class="suf"><input id="tRP" type="number" step="any" min="0.01" max="100" value="1" required><i>%</i></span></label>
     <div class="rang" id="chipsRisque" style="margin-top:4px"><button type="button" data-rp="0.25">0,25 %</button><button type="button" data-rp="0.5">0,5 %</button><button type="button" data-rp="0.8">0,8 %</button><button type="button" data-rp="1">1 %</button></div></div>
   <div style="grid-column:1/-1"><strong>Résultat</strong>
@@ -210,6 +213,7 @@ section,.kpi{border-radius:16px}
     <div class="case" data-case="0" tabindex="0"><label>1. Prise de position<input id="tImage0" type="file" accept="image/*"></label><img id="apImg0" alt="1. Prise de position" hidden><button type="button" id="bRetirer0" hidden>Retirer</button></div>
     <div class="case" data-case="1" tabindex="0"><label>2. Gestion (management)<input id="tImage1" type="file" accept="image/*"></label><img id="apImg1" alt="2. Gestion (management)" hidden><button type="button" id="bRetirer1" hidden>Retirer</button></div>
     <div class="case" data-case="2" tabindex="0"><label>3. Clôture<input id="tImage2" type="file" accept="image/*"></label><img id="apImg2" alt="3. Clôture" hidden><button type="button" id="bRetirer2" hidden>Retirer</button></div>
+    <div id="lectInfo" hidden style="grid-column:1/-1;background:var(--creux);border:1px solid var(--ligne);border-radius:10px;padding:10px 12px;font-size:13px"></div>
     <small style="grid-column:1/-1">Pour coller avec Ctrl + V : cliquez d'abord sur la case voulue.</small>
   </div>
   <button class="plein">Enregistrer le trade</button><button type="button" id="bAnnuler">Annuler</button>
@@ -282,10 +286,18 @@ section,.kpi{border-radius:16px}
 <div class="defile" id="mouvs"></div></section></div>
 
 <div class="vue" data-vue="profil" hidden><section><h2>Mon profil</h2>
-<div class="rang" style="align-items:center"><img id="prPhoto" alt="" width="56" height="56" referrerpolicy="no-referrer" style="border-radius:50%;display:none"><div><strong id="prEmail"></strong><br><small id="prInfo"></small></div></div>
-<form id="fProfil"><label>Nom affiché<input id="prNom" maxlength="40" placeholder="Votre nom"></label><button class="plein">Enregistrer mon profil</button></form>
+<div class="rang" style="align-items:center;gap:16px"><img id="prPhoto" alt="Photo de profil" width="84" height="84" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover;display:none;border:2px solid var(--ligne)"><div><strong id="prEmail"></strong><br><small id="prInfo"></small><div class="rang" style="margin-top:8px"><button type="button" id="prChoix">Changer la photo</button><button type="button" id="prRetire">Retirer</button></div><input type="file" id="prFichier" accept="image/*" hidden></div></div>
+<form id="fProfil" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-top:14px"><label>Nom affiché<input id="prNom" maxlength="40" placeholder="Votre nom"></label>
+<label>Téléphone<input id="prTel" type="tel" maxlength="24" placeholder="+223 …"></label>
+<label>Pays<input id="prPays" maxlength="40" placeholder="Votre pays"></label>
+<label>Ville<input id="prVille" maxlength="40" placeholder="Votre ville"></label>
+<label style="grid-column:1/-1">À propos de moi<textarea id="prBio" style="height:84px" rows="3" maxlength="200" placeholder="Quelques mots sur vous"></textarea></label>
+<button class="plein">Enregistrer mon profil</button></form>
 <p>Capital, risque par trade et devise : voir la rubrique « Réglages ».</p>
 <div class="rang"><button id="prMdp">Changer mon mot de passe (par e-mail)</button><button id="prSortie">Se déconnecter</button></div></section></div>
+<div class="vue" data-vue="acces" hidden><section><h2>Personnes connectées</h2><small style="color:var(--doux)">Toute personne qui se connecte apparaît ici. Elle entre librement : vous êtes seulement prévenu. Si besoin, cliquez sur Bloquer pour lui retirer l'accès à tout moment.</small><div id="acListe" style="margin-top:10px"></div><button id="acRaf" style="margin-top:8px">Actualiser</button></section>
+<section><h2>Alerte par e-mail (EmailJS)</h2><small style="color:var(--doux)">Remplissez les 3 cases données par votre compte EmailJS. Vous recevez alors un e-mail à chaque nouvelle personne connectée et à chaque connexion d'un membre.</small>
+<form id="acMail" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin-top:10px"><label>Service ID<input id="emSvc" placeholder="service_xxxxxxx"></label><label>Template ID<input id="emTpl" placeholder="template_xxxxxxx"></label><label>Public Key<input id="emKey" placeholder="Votre clé publique"></label><div class="rang" style="grid-column:1/-1"><button class="plein">Enregistrer</button><button type="button" id="emTest">Envoyer un e-mail test</button></div></form><p id="acMsg" style="color:var(--doux)"></p></section></div>
 <div class="vue" data-vue="partage" hidden><section><h2>Partager mes trades</h2>
 <p>Créez un lien en lecture seule. La personne voit les trades enregistrés <strong>jusqu'à aujourd'hui</strong>, sans les captures d'écran. Les trades ajoutés plus tard n'apparaissent pas : créez un nouveau lien pour les partager. Vous pouvez supprimer un lien à tout moment.</p>
 <label>Compte à partager<select id="shCompte"><option value="reel">Compte réel</option><option value="prop">Compte prop firm</option><option value="backtest">Backtest</option></select></label>
@@ -308,7 +320,7 @@ section,.kpi{border-radius:16px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let lecture=false,profil={nom:""},partages=[];
+let lecture=false,profil={nom:""},partages=[],estFondateur=false;const FONDATEUR="diaalassane801@gmail.com";
 const MENU_L={"Journal partagé":{tableau:"Tableau de bord",trades:"Trades",symboles:"Symboles",analyses:"Analyses"}};
 let reglages={macro:false,capital:6000,capitalProp:10000,capitalBT:100000,devise:"USD",risque:50,be:0.1,v:3};
 let compte="reel", local=false;
@@ -320,13 +332,13 @@ function charger(d){
   if(d.reglages){const r=d.reglages;reglages={...reglages,...r};if(r.v!==3){reglages.devise="USD";reglages.v=3}if(r.capital===10000&&r.risque===100){reglages.capital=6000;reglages.risque=50}}
   if(d.plan){if(d.plan.v===2)plan={...plan,...d.plan};else if(d.plan.texte&&d.plan.texte!==ANCIEN)plan.texte+="\n\nMON ANCIEN TEXTE\n"+d.plan.texte}
   if(d.profil)profil=d.profil;if(Array.isArray(d.partages))partages=d.partages;
-  if(d.perso){perso=d.perso;if(perso.v!==3&&Array.isArray(perso.champs)){const ch=perso.champs.filter(c=>!/^Biais (Weekly|Daily)$/.test(c.nom));if(!ch.some(c=>c.nom==="Type de structure"))ch.push({nom:"Type de structure",valeurs:["Détachée 1","Détachée 2","Two in one"]});perso={...perso,v:3,champs:ch}}}if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
+  if(d.perso){perso=d.perso;if(perso.v<4&&Array.isArray(perso.champs)){for(const n of ["Zone psychologique tracée","Clôture franche hors de la zone","Calendrier économique vérifié"])if(!perso.champs.some(c=>c.nom===n))perso.champs.push({nom:n,valeurs:["Oui","Non"]});perso={...perso,v:4}}if(perso.v<3&&Array.isArray(perso.champs)){const ch=perso.champs.filter(c=>!/^Biais (Weekly|Daily)$/.test(c.nom));if(!ch.some(c=>c.nom==="Type de structure"))ch.push({nom:"Type de structure",valeurs:["Détachée 1","Détachée 2","Two in one"]});perso={...perso,v:3,champs:ch}}}if(d.mouvements)mouvements=d.mouvements.map(m=>({...m}));
 }
 let mouvements=[];
 let perso={strategies:["Double structure","Indices synthétiques"],champs:[
   ["Respect de la stratégie","Oui, Non"],["Tendance de fond","Haussière, Baissière, Range"],["Type de structure","Détachée 1, Détachée 2, Two in one"],
   ["Figure","Double top, Double bottom, Épaule-tête-épaule, ETE inversée, Consolidation"],["Prix / EMA 100","Au-dessus, En dessous"],["Confirmation de Dow","Oui, Non"],
-  ["Pull-back","Oui, Non"],["RR minimum 2,5","Oui, Non"],["Type de clôture","Stop suiveur, Stop initial, Break-even, Manuelle"]].map(([nom,v])=>({nom,valeurs:v.split(", ")})),v:3};
+  ["Zone psychologique tracée","Oui, Non"],["Clôture franche hors de la zone","Oui, Non"],["Calendrier économique vérifié","Oui, Non"],["Pull-back","Oui, Non"],["RR minimum 2,5","Oui, Non"],["Type de clôture","Stop suiveur, Stop initial, Break-even, Manuelle"]].map(([nom,v])=>({nom,valeurs:v.split(", ")})),v:4};
 let trades=new Map(), exemple=null, refMois=null, refJournal=null, downloads=null, limite=50, edition=null, aSupprimer=null;
 let barresTrade=false, unite="R", periode="Tout", annee=new Date().getFullYear(), moisCal=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -743,7 +755,7 @@ function champsForm(t){
 /* ---- Onglets et commandes ---- */
 const JOURNAL=[["tableau","Tableau de bord"],["trades","Trades"],["symboles","Symboles"],["analyses","Analyses"],["plan","Plan de trading"],["stats","Stats champs perso"],["erreurs","Erreurs"],["mouvements","Dépôts/retraits"],["connexions","Connexions"],["exports","Exports"]];
 const JKEYS=JOURNAL.map(x=>x[0]);
-const MENU={"Plateforme":{journal:"Journal de trading",propfirm:"Prop firm",calcul:"Calculateur de lot"},"Mon compte":{sauvegarde:"Sauvegarde",reglages:"Réglages",profil:"Mon profil",partage:"Partager mes trades"}};
+const MENU={"Plateforme":{journal:"Journal de trading",propfirm:"Prop firm",calcul:"Calculateur de lot"},"Mon compte":{profil:"Mon profil",acces:"Personnes connectées",sauvegarde:"Sauvegarde",reglages:"Réglages",partage:"Partager mes trades"}};
 function majPTL(v){
   const T=lecture?Object.entries(MENU_L).flatMap(([,o])=>Object.entries(o)):JOURNAL;
   $("ptl").hidden=!T.some(t=>t[0]===v);
@@ -756,11 +768,12 @@ $("bInstall").onclick=async()=>{if(invite){invite.prompt();invite=null}else dire
 function aller(v){
   if(v==="journal")v="tableau";
   $("visio").hidden=true;fermerFiche();majPTL(v);
-  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v||(k==="journal"&&JKEYS.includes(v))}">${n}</button>`).join("")).join("");
+  $("nav").innerHTML=Object.entries(lecture?MENU_L:MENU).map(([g,l])=>`<strong>${g}</strong>`+Object.entries(l).filter(([k])=>k!=="acces"||estFondateur).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v||(k==="journal"&&JKEYS.includes(v))}">${n}</button>`).join("")).join("");
   if(v==="stats"){$("xStrats").value=perso.strategies.join("\n");$("xChamps").value=perso.champs.map(c=>c.nom+" : "+c.valeurs.join(", ")).join("\n")}
   for(const el of document.querySelectorAll("[data-vue]"))el.hidden=el.dataset.vue!==v;
   if(v==="reglages"){$("rCapital").value=reglages.capital;$("rCapitalProp").value=reglages.capitalProp;$("rCapitalBT").value=reglages.capitalBT;$("rDevise").value=reglages.devise;$("rRisque").value=reglages.risque;$("rBE").value=reglages.be}
   if(v==="propfirm")rendrePF();
+  if(v==="acces"&&estFondateur)rendreAcces();
   if(v==="calcul"){if(!$("cCompte").value)$("cCompte").value=capital()}
   if(v==="profil")remplirProfil();if(v==="partage")rendrePartages();
 }
@@ -818,7 +831,7 @@ async function reduire(fichier){
     u=c.toDataURL("image/jpeg",q);if(q>.6)q-=.1;else l*=.85}while(u.length>230000&&l>300);
   return u}
 function montrer(i,u){images[i]=u||null;const m=$("apImg"+i);m.hidden=$("bRetirer"+i).hidden=!u;if(u)m.src=u;else m.removeAttribute("src")}
-async function choisir(i,f){if(!f)return;try{const u=await reduire(f);montrer(i,u);changees[i]=true}catch(e){dire("Cette image n'a pas pu être lue. Essayez une capture PNG ou JPEG.")}}
+async function choisir(i,f){if(!f)return;try{const u=await reduire(f);montrer(i,u);changees[i]=true;if(i===0)lirePhoto(f)}catch(e){dire("Cette image n'a pas pu être lue. Essayez une capture PNG ou JPEG.")}}
 for(const i of [0,1,2]){
   $("tImage"+i).onchange=e=>choisir(i,e.target.files[0]);
   $("bRetirer"+i).onclick=()=>{montrer(i,null);changees[i]=true;$("tImage"+i).value=""};
@@ -828,6 +841,132 @@ $("fTrade").addEventListener("click",activer);$("fTrade").addEventListener("focu
 document.addEventListener("paste",e=>{if($("ajout").hidden)return;const x=[...e.clipboardData.items].find(x=>x.type.startsWith("image/"));if(!x)return;e.preventDefault();
   const i=caseActive??images.findIndex(u=>!u);if(i<0){dire("Les trois cases sont remplies. Cliquez sur celle à remplacer.");return}choisir(i,x.getAsFile());caseActive=null;for(const c of document.querySelectorAll("[data-case]"))c.classList.remove("active")});
 $("bFermer").onclick=()=>{$("visio").hidden=true};
+
+/* ---- Lecture automatique d'une capture TradingView (position longue/courte) ---- */
+const TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/";
+let tessP=null,tessW=null;
+function chargerTess(){
+  if(window.Tesseract)return Promise.resolve();
+  return tessP||(tessP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src=TESS+"tesseract.min.js";s.onload=ok;s.onerror=()=>{tessP=null;ko(new Error("tess"))};document.head.append(s)}));
+}
+async function ocr(canvas,psm,liste){
+  await chargerTess();
+  if(!tessW)tessW=await Tesseract.createWorker("eng",1,{workerPath:TESS+"worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int",gzip:true});
+  await tessW.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:liste||""});
+  const r=await tessW.recognize(canvas);
+  return {text:r.data.text||"",words:(r.data.words||[]).map(w=>({t:w.text,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1}))};
+}
+function zone(bmp,x,y,w,h,k,inv){
+  const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+  g.imageSmoothingQuality="high";g.drawImage(bmp,x,y,w,h,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let v=.3*p[i]+.59*p[i+1]+.11*p[i+2];if(inv)v=255-v;p[i]=p[i+1]=p[i+2]=v}
+  g.putImageData(d,0,0);return c;
+}
+function rangs(cnt,seuil){
+  const out=[];let a=-1,trou=0;
+  for(let y=0;y<cnt.length;y++){
+    if(cnt[y]>=seuil){if(a<0)a=y;trou=0;var b=y}else if(a>=0){trou++;if(trou>5){out.push([a,b]);a=-1}}
+  }
+  if(a>=0)out.push([a,b]);return out;
+}
+function bandes(px,W,H,xmax){
+  const R=new Int32Array(H),B=new Int32Array(H);
+  for(let y=0;y<H;y++){let r=0,b=0;
+    for(let x=0;x<xmax;x++){const i=(y*W+x)*4,pr=px[i],pg=px[i+1],pb=px[i+2];
+      if(pr>228&&pr-pg>40&&pr-pb>30&&pg>110&&pb>110)r++;
+      else if((pb>225&&pb-pr>40&&pg>140)||(pg>175&&pg-pr>35&&pg>=pb-5&&pb>140))b++}
+    R[y]=r;B[y]=b}
+  const seuil=Math.max(30,xmax*.03),long=l=>l.reduce((m,x)=>(x[1]-x[0]>(m?m[1]-m[0]:-1)?x:m),null);
+  return {R:long(rangs(R,seuil)),B:long(rangs(B,seuil))};
+}
+function prixLus(mots,k){
+  const c=[];
+  for(const w of mots){
+    const m=w.t.replace(/[^0-9,.]/g,"").match(/^(\d{1,5})[,.](\d{2,5})$/);if(!m)continue;
+    const y=(w.y0+w.y1)/2/k,dec=m[2].length;
+    c.push({p:+(m[1]+"."+m[2]),y,dec});
+    if(m[1].length>1&&m[1].length<=4)c.push({p:+(m[1].slice(1)+"."+m[2]),y,dec});
+    if(m[1].length>2)c.push({p:+(m[1].slice(-1)+"."+m[2]),y,dec});
+  }
+  return c;
+}
+function calibrer(c){
+  let best=null;
+  for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){
+    const dy=c[j].y-c[i].y;if(Math.abs(dy)<25)continue;
+    const a=(c[j].p-c[i].p)/dy;if(!(a<0))continue;const b=c[i].p-a*c[i].y;
+    const ins=c.filter(q=>Math.abs((q.p-b)/a-q.y)<2.5);
+    const uniq=new Set(ins.map(q=>Math.round(q.y/4))).size;
+    if(!best||uniq>best.u)best={a,b,ins,u:uniq};
+  }
+  if(!best||best.u<3)return null;
+  const n=best.ins.length,mx=best.ins.reduce((s,q)=>s+q.y,0)/n,mp=best.ins.reduce((s,q)=>s+q.p,0)/n;
+  let sxy=0,sxx=0;for(const q of best.ins){sxy+=(q.y-mx)*(q.p-mp);sxx+=(q.y-mx)**2}
+  const a=sxy/sxx,b=mp-a*mx;return {a,b,dec:Math.max(...best.ins.map(q=>q.dec)),ins:best.ins};
+}
+const NOMS_MONNAIE={pound:"GBP",euro:"EUR","us dollar":"USD","u.s. dollar":"USD",dollar:"USD",yen:"JPY","swiss franc":"CHF",franc:"CHF","australian dollar":"AUD","new zealand dollar":"NZD","canadian dollar":"CAD",gold:"XAU",silver:"XAG"};
+function paireDepuis(txt,nomFichier){
+  const f=(nomFichier||"").toUpperCase().match(/^([A-Z]{6})(?![A-Z])/);if(f)return f[1];
+  const t=txt.toLowerCase();const m=t.split(/\bvs\b/);if(m.length<2)return "";
+  const cherche=s=>{for(const k of Object.keys(NOMS_MONNAIE).sort((a,b)=>b.length-a.length))if(s.includes(k))return NOMS_MONNAIE[k];return ""};
+  const a=cherche(m[0]),b=cherche(m[1]);return a&&b?a+b:"";
+}
+async function lireCapture(fichier){
+  const bmp=await createImageBitmap(fichier),W=bmp.width,H=bmp.height;
+  const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(bmp,0,0);
+  const px=g.getImageData(0,0,W,H).data,axe=Math.round(Math.min(110,Math.max(60,W*.062)));
+  const {R,B}=bandes(px,W,H,W-axe);
+  if(!R||!B)throw new Error("boites");
+  const court=R[0]<B[0];
+  const yEntree=court?(R[1]+B[0])/2:(B[1]+R[0])/2;
+  const ySL=court?R[0]-.5:R[1]+.5,yTP=court?B[1]+.5:B[0]-.5;
+  const k=3,mots=[];
+  for(const inv of [false,true]){const z=zone(bmp,W-axe,0,axe,H,k,inv);const r=await ocr(z,11,"0123456789,.");mots.push(...r.words)}
+  const cand=prixLus(mots,k),cal=calibrer(cand);
+  if(cal){
+    const bx=W-axe+22,blocs=[];let a0=-1;
+    for(let y=0;y<=H;y++){const i=(y*W+bx)*4,col=y<H&&!(px[i]>245&&px[i+1]>245&&px[i+2]>245);if(col){if(a0<0)a0=y}else if(a0>=0){if(y-a0>=8)blocs.push([a0,y-1]);a0=-1}}
+    for(const [u,v] of blocs.slice(0,30)){const y0=Math.max(0,u-3),h=Math.min(H-y0,v-u+7);
+      for(const inv of [false,true]){try{const r=await ocr(zone(bmp,W-axe,y0,axe,h,5,inv),6,"0123456789,.");
+        for(const q of prixLus(r.words,5))cand.push({...q,y:q.y+y0,bloc:1})}catch(e){}}}
+  }
+  if(!cal)throw new Error("echelle");
+  const choix=y=>{const p=cal.a*y+cal.b,tol=Math.abs(cal.a)*2.6;
+    const v=[...new Set(cand.filter(q=>Math.abs(q.p-p)<=tol).map(q=>+q.p.toFixed(cal.dec)))].sort((u,w)=>Math.abs(u-p)-Math.abs(w-p));
+    return {p:+p.toFixed(cal.dec),v};};
+  const e=choix(yEntree),sl=choix(ySL),tp=choix(yTP);
+  const pEntree=e.v.length?e.v[0]:e.p,pSL=sl.v.length?sl.v[0]:sl.p;
+  const hR=yEntree-ySL,hB=Math.abs(yTP-yEntree);
+  let pTP=tp.v.length===1?tp.v[0]:+(pEntree+(court?-1:1)*(hB/hR)*Math.abs(pEntree-pSL)).toFixed(cal.dec);
+  let entete="";try{const z=zone(bmp,0,0,Math.min(W*.6,760),Math.min(H,92),2,false);entete=(await ocr(z,6,"")).text}catch(e){}
+  const ut=(entete.match(/\s[-·•–.]\s*(\d{1,2}\s?[mhMH]|[DW])\s/)||[])[1]||"";
+  const ema=(entete.match(/EMA[^\n]*?\)\s*(\d{1,5}[,.]\d{2,5})/)||[])[1];
+  const clo=(entete.match(/\bC\S{0,2}?(\d{1,5}[,.]\d{2,5})/)||[])[1];
+  return {court,pe:pEntree,ps:pSL,tp:pTP,dec:cal.dec,paire:paireDepuis(entete,fichier.name),ut:ut.replace(/\s/g,"").toLowerCase(),ema:ema?nombre(ema):null,cloture:clo?nombre(clo):null};
+}
+const UT_MAP={"15m":"15 min","30m":"30 min","45m":"45 min","1h":"1h","2h":"2h","4h":"4h"};
+let lectureEnCours=0,derniereLecture=null;
+async function lirePhoto(f){
+  const info=$("lectInfo"),n=++lectureEnCours;
+  info.hidden=false;info.textContent="Lecture de la capture en cours… (la première fois, quelques secondes de chargement)";
+  try{
+    const r=await lireCapture(f);if(n!==lectureEnCours)return;derniereLecture=r;
+    const dec=r.dec;$("tSens").value=r.court?"vente":"achat";
+    $("tPe").value=r.pe;$("tPs").value=r.ps;
+    if(r.paire)$("tPaire").value=r.paire;
+    if(UT_MAP[r.ut]){garder($("tUt"),UT_MAP[r.ut])}
+    const em=document.querySelector('#tChamps select[data-nom="Prix / EMA 100"]');
+    if(em&&r.ema&&r.cloture)garder(em,r.cloture>r.ema?"Au-dessus":"En dessous");
+    const fx=v=>String(v).replace(".",",");
+    $("tPx").value=r.tp;
+    info.innerHTML=`<b>Lu sur la capture :</b> ${esc(r.paire||"paire non reconnue")} · ${r.court?"Vente":"Achat"} · entrée ${fx(r.pe)} · stop ${fx(r.ps)} · sortie ${fx(r.tp)}${r.ut?` · ${esc(r.ut)}`:""}${r.ema&&r.cloture?` · prix ${r.cloture>r.ema?"au-dessus":"sous"} l'EMA 100`:""}.<br><small>La sortie est la fin de la zone bleue. Vérifiez les chiffres : le RR obtenu se calcule tout seul.</small>`;
+    calcR();
+  }catch(e){
+    if(n!==lectureEnCours)return;
+    info.textContent=e.message==="echelle"||e.message==="boites"?"Je n'ai pas pu lire cette capture automatiquement (il faut la boîte de position rouge/bleue de TradingView et l'échelle des prix visibles). Remplissez les prix à la main : le R se calcule tout seul.":"Lecture automatique indisponible (internet ?). Remplissez les prix à la main : le R se calcule tout seul.";
+  }
+}
 
 /* ---- Import ---- */
 const nombre=s=>{let v=String(s??"").replace(/[\s\u00a0\u202f]/g,"");if(v.includes(",")&&!v.includes("."))v=v.replace(",",".");else v=v.replace(/,/g,"");return v===""?NaN:Number(v)};
@@ -883,20 +1022,30 @@ function ouvrir(t){
   edition=t?t.id:null;$("fTrade").reset();$("titreForm").textContent=t?"Modifier le trade":"Nouveau trade";
   if(t){$("tDate").value=t.date;$("tPaire").value=t.paire;$("tSens").value=t.sens;garder($("tUt"),t.ut||"");$("tErreur").value=t.erreur||"";{const n=t.note||"",z=$("tNote");if(n&&![...z.options].some(o=>o.value===n)){const o=document.createElement("option");o.value=o.textContent=n;z.append(o)}z.value=n}}
   champsForm(t);changees=[false,false,false];caseActive=null;for(const i of [0,1,2])montrer(i,null);
-  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPx").value=t.px||"";garder($("tStruct"),(t.champs&&t.champs["Type de structure"])||"");
+  if(t){$("tDebut").value=t.debut||"";$("tPe").value=t.pe||"";$("tPx").value=t.px||"";$("tPs").value=t.ps||"";garder($("tStruct"),(t.champs&&t.champs["Type de structure"])||"");
     presentes(t).forEach((a,i)=>{if(a)lireImage(t.id+SUFF[i]).then(u=>{if(edition===t.id&&!changees[i])montrer(i,u)}).catch(()=>dire("Une capture n'a pas pu être chargée."))})}
   {const u=new Date(),p=n=>String(n).padStart(2,"0");if(!t)$("tDate").value=`${u.getFullYear()}-${p(u.getMonth()+1)}-${p(u.getDate())}T${p(u.getHours())}:${p(u.getMinutes())}`}
   if(t){const r=R(t),be=t.res?t.res==="be":Math.abs(r)<reglages.be;resultat(t.res||(be?"be":r>0?"gain":"perte"));
     $("tRR").value=be?"":Math.round(Math.abs(t.rr!==undefined?t.rr:r)*100)/100;
     $("tRP").value=t.rpct||Math.round((t.risque>0?t.risque:reglages.risque)/capital()*10000)/100}
   else{$("tRP").value=1;resultat("gain");$("tRR").value=""}
-  $("ajout").hidden=false;$("ajout").scrollIntoView({block:"nearest"});$("tDate").focus();
+  $("ajout").hidden=false;$("lectInfo").hidden=true;lectureEnCours++;calcR();$("ajout").scrollIntoView({block:"nearest"});$("tDate").focus();
 }
 function garder(z,v){if(v&&![...z.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=o.textContent=v;z.append(o)}z.value=v}
 let resSel="gain";
 function resultat(r){resSel=r;for(const b of $("choixRes").children)b.setAttribute("aria-pressed",b.dataset.res===r);
   $("lRR").hidden=r==="be";$("tRR").required=r!=="be";$("tRRnom").textContent=r==="perte"?"Perte en R (1 = stop complet)":"RR obtenu (ex. 1,3)";
   if(r==="perte"&&!$("tRR").value)$("tRR").value=1}
+function calcR(){
+  const pe=parseFloat($("tPe").value),ps=parseFloat($("tPs").value),px=parseFloat($("tPx").value),d=$("tSens").value==="vente"?-1:1,m=$("rAuto");
+  if(!(pe>0&&ps>0&&px>0)){m.textContent="Renseignez prix d'entrée, stop et sortie : le RR et le résultat se calculent tout seuls.";return}
+  const risque=(pe-ps)*d;
+  if(!(risque>0)){m.textContent="Le stop doit être du bon côté de l'entrée ("+(d>0?"sous":"au-dessus de")+" le prix d'entrée pour "+(d>0?"un achat":"une vente")+").";return}
+  const r=Math.round((px-pe)*d/risque*100)/100,be=Math.abs(r)<reglages.be;
+  resultat(be?"be":r>0?"gain":"perte");if(!be)$("tRR").value=Math.abs(r);
+  m.innerHTML="Calculé automatiquement : <b class=\""+(r>0?"gain":r<0?"perte":"")+"\">"+(r>0?"+":"")+String(r).replace(".",",")+" R</b>";
+}
+for(const i of ["tPe","tPs","tPx","tSens"])$(i).addEventListener("input",calcR);
 $("choixRes").onclick=e=>{const b=e.target.closest("button");if(b)resultat(b.dataset.res)};
 $("chipsRisque").onclick=e=>{const b=e.target.closest("button");if(b)$("tRP").value=b.dataset.rp};
 $("bAjout").onclick=()=>ouvrir(null);$("bAnnuler").onclick=()=>{$("ajout").hidden=true};
@@ -910,7 +1059,7 @@ $("fTrade").onsubmit=async e=>{
   const u=new Date(),p2=n=>String(n).padStart(2,"0"),maintenant=`${u.getFullYear()}-${p2(u.getMonth()+1)}-${p2(u.getDate())}T${p2(u.getHours())}:${p2(u.getMinutes())}`;
   const t=trade(edition||"m-"+Date.now().toString(36),($("tDate").value||maintenant).slice(0,16),$("tPaire").value.trim(),$("tSens").value,Rv*argentRisque);
   t.risque=argentRisque;t.rpct=pct;t.rr=Rv;t.res=resSel;
-  if(ancien)t.compte=ancien.compte||"reel";t.debut=$("tDebut").value.slice(0,16);t.pe=$("tPe").value;t.px=$("tPx").value;t.ps=ancien?ancien.ps||"":"";t.lot=ancien?ancien.lot||"":"";
+  if(ancien)t.compte=ancien.compte||"reel";t.debut=$("tDebut").value.slice(0,16);t.pe=$("tPe").value;t.px=$("tPx").value;t.ps=$("tPs").value;t.lot=ancien?ancien.lot||"":"";
   if(t.debut&&t.debut>t.date){dire("La date de début doit être avant la date de fin.");return}
   const avant=presentes(ancien);t.imgs=[0,1,2].map(i=>changees[i]?!!images[i]:avant[i]);
   t.strategie=$("tStrat").value;t.champs={...(ancien&&ancien.champs)};for(const x of $("tChamps").querySelectorAll("select")){if(x.value)t.champs[x.dataset.nom]=x.value;else delete t.champs[x.dataset.nom]}
@@ -1031,6 +1180,9 @@ async function demarrerWeb(){
   FBX={FS,dbx,AU,auth,user};
   $("bCompte").hidden=false;$("bCompte").textContent="Se déconnecter";
   $("bCompte").onclick=async()=>{await AU.signOut(auth);location.reload()};
+  estFondateur=(user.email||"").toLowerCase()===FONDATEUR&&user.emailVerified===true;
+  if(!estFondateur&&!(await verifierAcces(FS,dbx,user)))return;
+  aller("tableau");
   try{
     const ref=D("users/"+user.uid),snap=await ref.get();
     if(snap.exists)charger(snap.data());
@@ -1056,16 +1208,65 @@ async function migrerLocal(d){
   }catch(e){dire("La copie vers le compte a échoué. Réessayez ou utilisez la sauvegarde (fichier).")}
 }
 
+/* ---- Accès à la plateforme (approbation par le fondateur) ---- */
+function attente(mode){
+  const T={bloque:["Accès bloqué","Le fondateur a bloqué l'accès de ce compte."]}[mode];
+  $("atTitre").textContent=T[0];$("atTexte").textContent=T[1];$("atMail").textContent=FBX&&FBX.user?"Compte : "+(FBX.user.email||""):"";
+  $("attente").style.display="grid";
+}
+$("atVerif").onclick=()=>location.reload();$("atSortie").onclick=()=>$("bCompte").click();
+async function prevenir(FS,dbx,user,type){
+  try{const c=await FS.getDoc(FS.doc(dbx,"config/emailjs"));if(!c.exists())return;const k=c.data();if(!k.svc||!k.tpl||!k.key)return;
+    await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:k.svc,template_id:k.tpl,user_id:k.key,template_params:{type,nom:user.displayName||"(sans nom)",email:user.email||"",date:new Date().toLocaleString("fr-FR"),lien:location.origin+location.pathname}})})}catch(e){}
+}
+async function verifierAcces(FS,dbx,user){
+  const r=FS.doc(dbx,"acces/"+user.uid);let s;
+  try{s=await FS.getDocFromServer(r)}catch(e){try{s=await FS.getDoc(r)}catch(x){return true}}
+  const d=s.exists()?s.data():null;
+  if(d&&d.etat==="bloque"){attente("bloque");return false}
+  if(!d){
+    try{await FS.setDoc(r,{etat:"ok",email:user.email||"",nom:user.displayName||"",date:new Date().toISOString()})}catch(e){return true}
+    try{sessionStorage.setItem("diapolo_notif","1")}catch(e){}
+    prevenir(FS,dbx,user,"Nouvelle personne connectée");return true}
+  let vu=false;try{vu=sessionStorage.getItem("diapolo_notif")}catch(e){}
+  if(!vu){try{sessionStorage.setItem("diapolo_notif","1")}catch(e){}FS.setDoc(r,{derniere:new Date().toISOString()},{merge:true}).catch(()=>{});prevenir(FS,dbx,user,"Connexion d'un membre")}
+  return true;
+}
+async function rendreAcces(){
+  if(!FBX||!estFondateur)return;const {FS,dbx}=FBX;
+  try{const c=await FS.getDoc(FS.doc(dbx,"config/emailjs"));if(c.exists()){const k=c.data();$("emSvc").value=k.svc||"";$("emTpl").value=k.tpl||"";$("emKey").value=k.key||""}}catch(e){}
+  try{
+    const q=await FS.getDocs(FS.collection(dbx,"acces")),L=q.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>String(b.derniere||b.date).localeCompare(String(a.derniere||a.date)));
+    const nom={ok:"Actif",bloque:"Bloqué"},cl={ok:"w1",bloque:"w3"};
+    $("acListe").innerHTML=L.length?`<div class="pfw"><table class="pft"><tr><th>Personne</th><th>Première connexion</th><th>Dernière connexion</th><th>Statut</th><th></th></tr>`+L.map(x=>`<tr><td><b>${esc(x.nom||"(sans nom)")}</b><br><small style="color:var(--doux)">${esc(x.email||"")}</small></td><td>${esc((x.date||"").slice(0,10))}</td><td>${esc((x.derniere||"").slice(0,16).replace("T"," "))}</td><td class="${cl[x.etat]||""}">${nom[x.etat]||esc(x.etat)}</td><td style="white-space:nowrap">${x.etat==="bloque"?`<button data-ac="ok" data-uid="${esc(x.uid)}">Débloquer</button>`:`<button data-ac="bloque" data-uid="${esc(x.uid)}">Bloquer</button>`}</td></tr>`).join("")+`</table></div>`:"Personne ne s'est encore connecté.";
+  }catch(e){$("acListe").textContent="Liste indisponible ("+(e.code||"erreur")+"). Vérifiez que les règles Firebase du guide sont publiées."}
+}
+$("acListe").onclick=async e=>{const b=e.target.closest("[data-ac]");if(!b||!FBX)return;b.disabled=true;
+  try{await FBX.FS.setDoc(FBX.FS.doc(FBX.dbx,"acces/"+b.dataset.uid),{etat:b.dataset.ac},{merge:true})}catch(x){dire("Action impossible ("+(x.code||"erreur")+").")}
+  rendreAcces()};
+$("acRaf").onclick=rendreAcces;
+$("acMail").onsubmit=async e=>{e.preventDefault();try{await FBX.FS.setDoc(FBX.FS.doc(FBX.dbx,"config/emailjs"),{svc:$("emSvc").value.trim(),tpl:$("emTpl").value.trim(),key:$("emKey").value.trim()});$("acMsg").textContent="Enregistré."}catch(x){$("acMsg").textContent="Enregistrement impossible ("+(x.code||"erreur")+")."}};
+$("emTest").onclick=async()=>{$("acMsg").textContent="Envoi…";await prevenir(FBX.FS,FBX.dbx,FBX.user,"E-mail de test");$("acMsg").textContent="Test envoyé : regardez votre boîte mail (et les courriers indésirables) dans une minute."};
+
 /* ---- Profil et partage ---- */
 function remplirProfil(){
   const u=FBX&&FBX.user,im=$("prPhoto");
-  $("prNom").value=profil.nom||(u&&u.displayName)||"";
+  $("prNom").value=profil.nom||(u&&u.displayName)||"";$("prTel").value=profil.tel||"";$("prPays").value=profil.pays||"";$("prVille").value=profil.ville||"";$("prBio").value=profil.bio||"";
   $("prEmail").textContent=u?(u.email||""):"Non connecté";
-  $("prInfo").textContent=u?"Connecté avec "+(u.providerData[0]&&u.providerData[0].providerId==="google.com"?"Google":"e-mail et mot de passe"):"Données gardées sur cet appareil. Connectez-vous pour les retrouver partout.";
-  if(u&&u.photoURL){im.src=u.photoURL;im.style.display=""}else im.style.display="none";
+  $("prInfo").textContent=u?"Connecté avec "+(u.providerData[0]&&u.providerData[0].providerId==="google.com"?"Google":"e-mail et mot de passe")+(estFondateur?" · Fondateur":""):"Données gardées sur cet appareil. Connectez-vous pour les retrouver partout.";
+  const ph=profil.photo||(u&&u.photoURL)||"";
+  if(ph){im.src=ph;im.style.display=""}else im.style.display="none";
+  $("prRetire").hidden=!profil.photo;
   $("prMdp").hidden=!u;$("prSortie").hidden=!u;
 }
-$("fProfil").onsubmit=e=>{e.preventDefault();profil={...profil,nom:$("prNom").value.trim().slice(0,40)};sauverProfil("Profil enregistré.")};
+$("fProfil").onsubmit=e=>{e.preventDefault();profil={...profil,nom:$("prNom").value.trim().slice(0,40),tel:$("prTel").value.trim().slice(0,24),pays:$("prPays").value.trim().slice(0,40),ville:$("prVille").value.trim().slice(0,40),bio:$("prBio").value.trim().slice(0,200)};sauverProfil("Profil enregistré.")};
+$("prChoix").onclick=()=>$("prFichier").click();
+$("prRetire").onclick=()=>{delete profil.photo;remplirProfil();sauverProfil("Photo retirée.")};
+$("prFichier").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const bmp=await createImageBitmap(f),c=document.createElement("canvas"),n=240,m=Math.min(bmp.width,bmp.height);c.width=c.height=n;
+    c.getContext("2d").drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,n,n);
+    profil={...profil,photo:c.toDataURL("image/jpeg",.85)};remplirProfil();sauverProfil("Photo enregistrée.")}
+  catch(x){dire("Cette image ne peut pas être lue. Essayez une photo JPG ou PNG.")}};
 $("prSortie").onclick=()=>$("bCompte").click();
 $("prMdp").onclick=async()=>{
   const u=FBX&&FBX.user;if(!u)return;
